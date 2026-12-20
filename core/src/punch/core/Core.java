@@ -8,7 +8,7 @@ import java.util.*;
 
 public final class Core {
     public static final String VERSION="0.1";
-    static final int BG=0xf0171920, SURFACE=0xff1c1c20, ACTIVE=0xff292930, LINE=0xff383b44, RED=0xfff05468, WHITE=0xfff4f4f7, MUTED=0xffa7aab6;
+    static final int BG=0xf017191c, SURFACE=0xff202124, ACTIVE=0xff292b2f, LINE=0xff34363a, RED=0xffff4558, WHITE=0xfff4f4f7, MUTED=0xffa7aab6;
     static final String[] IDS={"fps","keys","cps","ping","xyz","armor","effects","direction","memory","clock","session","held","biome","scoreboard","waypoint","crosshair"};
     static final String[] NAMES={"FPS","Keystrokes","CPS","Ping","Coordenadas","Armadura","Pociones","Brújula","Memoria","Hora del mundo","Sesión","Objeto en mano","Bioma","Scoreboard","Waypoint","Mira"};
     static final String[] DESC={"Fotogramas por segundo","Movimiento y salto","Clics por segundo","Latencia del servidor","Posición XYZ","Durabilidad de armadura","Efectos activos","Dirección de la cámara","Memoria Java","Tiempo de Minecraft","Duración de la sesión","Cantidad y durabilidad","Bioma actual","Posición del marcador","Distancia al punto guardado","Mira personalizable"};
@@ -147,7 +147,7 @@ public final class Core {
         text(d,(page+1)+"/"+pages,nav+20,y+5,MUTED,18);
     }
     void switcher(Canvas d,int x,int y,boolean active,Runnable r){
-        panel(d,x,y,26,12,active?0xff26bd50:0xff434348);panel(d,x+(active?15:2),y+2,9,8,0xfff0f0f3);hits.add(new Hit(x,y,26,12,r));
+        panel(d,x,y,26,12,active?0xff28c65b:0xff44464b);panel(d,x+(active?15:2),y+1,10,10,0xfff5f5f6);hits.add(new Hit(x,y,26,12,r));
     }
     JsonObject display(String name){try{Path f=file(name);if(Files.size(f)>262144)return new JsonObject();return new JsonParser().parse(new String(Files.readAllBytes(f),StandardCharsets.UTF_8)).getAsJsonObject();}catch(Exception e){return new JsonObject();}}
     String js(JsonObject o,String k){try{return o.get(k).getAsString();}catch(Exception e){return "";}}
@@ -167,22 +167,23 @@ public final class Core {
     }
     String[] slots={"All","Wings","Headbands","Capes","Fist Effects","Emotes","Animations","Auras","Trails","Particles","Other"};
     void panel(Canvas d,int x,int y,int w,int h,int color){
-        d.rect(x+2,y,w-4,h,color);d.rect(x,y+2,2,h-4,color);d.rect(x+w-2,y+2,2,h-4,color);
+        if(w<6||h<6){if(w>0&&h>0)d.rect(x,y,w,h,color);return;}
+        d.rect(x+3,y,w-6,h,color);d.rect(x+1,y+1,2,h-2,color);d.rect(x+w-3,y+1,2,h-2,color);d.rect(x,y+3,1,h-6,color);d.rect(x+w-1,y+3,1,h-6,color);
     }
     boolean over(int x,int y,int w,int h){return mouseX>=x&&mouseX<x+w&&mouseY>=y&&mouseY<y+h;}
-    void glyph(Canvas d,int x,int y,int n,int col){
-        String[] rows=ICONS[n%ICONS.length].split("/");
-        for(int j=0;j<rows.length;j++)for(int k=0;k<rows[j].length();k++)if(rows[j].charAt(k)=='1')d.rect(x+k*2,y+j*2,2,2,col);
-    }
-    static final String[] ICONS={"11111/10001/11111/00100/01110","10001/01010/00100/11011/10001","00100/01110/00100/01010/10001","01110/10001/10101/10001/01110","00001/00011/00111/01111/11111","11111/10001/10001/11111/00100","00100/00100/11111/00100/00100","01010/11111/01010/11111/01010","10101/11111/01110/01110/00000","00100/01110/11011/01110/00100","00100/00100/00000/11011/11011","01110/10101/10111/10001/01110","01110/10101/10001/10001/01110","11011/11111/01110/01010/01110"};
+    void glyph(Canvas d,int x,int y,int n,int col){Glyphs.draw(d,x,y,n,col,13);}
+    void largeGlyph(Canvas d,int x,int y,int n,int col){Glyphs.draw(d,x,y,n,col,18);}
     void cosmeticPage(Canvas d,int c,int top,int cw,int bottom){
         refreshAccount();
         for(int j=0;j<slots.length;j++){final int k=j;
-            button(d,j==0?tr("My Cosmetics","Mis objetos"):slots[j],c,top+j*19,91,17,category==j,()->{category=k;page=0;});}
-        int r=c+cw-150,m=(c+91+r)/2;
+            int yy=top+j*19;panel(d,c,yy,99,17,category==j?0xff822b32:over(c,yy,99,17)?ACTIVE:0xff151518);
+            glyph(d,c+4,yy+2,new int[]{8,1,16,13,14,2,7,8,4,3,6}[j],category==j?WHITE:MUTED);
+            text(d,j==0?tr("My Cosmetics","Mis objetos"):slots[j],c+21,yy+5,category==j?WHITE:MUTED,76);
+            hits.add(new Hit(c,yy,99,17,()->{category=k;page=0;}));}
+        int r=c+cw-150,m=(c+99+r)/2;
         String name=js(account,"username");
         text(d,name.isEmpty()?tr("Guest","Invitado"):name,m-42,top+3,WHITE,88);
-        panel(d,m-54,top+166,108,10,0xff25242b);
+        panel(d,m-54,top+166,108,10,0xff28292d);
         if(!platform.playing())text(d,tr("Join a world to preview","Entra a un mundo"),m-65,top+84,MUTED,132);
         text(d,category==0?tr("Equipped","Equipado"):slots[category],r,top+1,WHITE,148);
         JsonObject inv=account.getAsJsonObject("inventory");
@@ -209,19 +210,19 @@ public final class Core {
         zoom=Math.min((w-8f)/pw,(h-8f)/ph);left=(int)((w-pw*zoom)/2);up=(int)((h-ph*zoom)/2);
         mouseX=(int)((mx-left)/zoom);mouseY=(int)((my-up)/zoom);
         d.pushScale(left,up,zoom);
-        panel(d,0,0,pw,ph,0xf00d0d10);panel(d,123,40,cosmeticsMenu?457:tab<4?254:457,257,0xdf121215);
-        panel(d,15,10,26,26,0xffb81e2e);glyph(d,23,18,8,0xffffce43);
+        panel(d,0,0,pw,ph,0xff101113);panel(d,6,40,111,257,0xff131416);panel(d,123,40,cosmeticsMenu?457:tab<4?254:457,257,0xff17181a);d.rect(123,300,457,1,LINE);
+        panel(d,15,10,26,26,0xffc1243a);panel(d,17,12,22,22,0xff202124);largeGlyph(d,19,14,16,0xffffce43);
         text(d,"PUNCH",48,13,WHITE,64);text(d,"CLIENT",48,24,MUTED,64);
         button(d,tr("English","Español"),451,11,76,20,false,()->{language=language.equals("en")?"es":"en";save();});
         button(d,"X",554,11,21,20,false,()->close());
         String[] tabs={ "HUD","PvP",tr("Movement","Movimiento"),tr("Visual","Visual"),tr("Performance","Rendimiento"),tr("Display","Pantalla"),"Add-ons","Mode Configs",tr("Cosmetics","Cosméticos"),tr("Settings","Ajustes")};
         int current=cosmeticsMenu?8:tab;
         for(int j=0;j<tabs.length;j++){final int t=j;int y=50+j*26;
-            if(current==j||over(14,y,99,23)){panel(d,14,y,99,23,current==j?0xff492126:SURFACE);if(current==j)d.rect(14,y+3,3,17,RED);}
-            glyph(d,23,y+6,j,WHITE);text(d,tabs[j],39,y+8,current==j?WHITE:0xffccccd0,73);
+            if(current==j||over(14,y,99,23)){panel(d,14,y,99,23,current==j?0xff792a32:SURFACE);}
+            glyph(d,21,y+5,j,current==j?WHITE:MUTED);text(d,tabs[j],39,y+8,current==j?WHITE:0xffccccd0,73);
             hits.add(new Hit(14,y,99,23,()->{tab=t;page=0;cosmeticsMenu=t==8;}));}
-        glyph(d,c,52,current,WHITE);text(d,tabs[current],c+18,51,WHITE,200);
-        text(d,cosmeticsMenu?tr("Customize your character","Personaliza tu personaje"):current<4?tr("Choose what appears on screen","Elige qué mostrar en pantalla"):"Punch Client  "+VERSION,c+18,64,MUTED,225);
+        largeGlyph(d,c,47,current,WHITE);text(d,tab==9&&!cosmeticsMenu?tr("Configuration Manager","Configuración"):tabs[current],c+24,51,WHITE,235);
+        text(d,cosmeticsMenu?tr("Customize your character","Personaliza tu personaje"):current<4?tr("Choose what appears on screen","Elige qué mostrar en pantalla"):tab==9?tr("Save and manage your configuration","Guarda y gestiona tu configuración"):"Punch Client  "+VERSION,c+24,64,MUTED,280);
         int top=82,bottom=291;
         if(cosmeticsMenu){cosmeticPage(d,c,top,cw,bottom);}
         else if(tab<=3){
@@ -230,15 +231,18 @@ public final class Core {
                 if(tab==0||tab==1&&Arrays.asList("fps","keys","cps","ping","armor","effects","crosshair").contains(id)||tab==2&&Arrays.asList("keys","direction","xyz","waypoint","session").contains(id)||tab==3&&Arrays.asList("armor","effects","crosshair","held","scoreboard","biome","clock").contains(id))items.add(i);}
             int preview=193,list=cw-preview-(preview>0?8:0),rh=26,per=Math.max(1,(bottom-top-25)/rh),pages=Math.max(1,(items.size()+per-1)/per);page=clamp(page,0,pages-1);
             for(int row=0;row<per&&page*per+row<items.size();row++){
-                final int i=items.get(page*per+row);int y=top+row*rh;panel(d,c,y,list,rh-2,selectedWidget==i||over(c,y,list,24)?ACTIVE:SURFACE);glyph(d,c+8,y+7,new int[]{4,10,11,4,9,13,12,2,5,3,3,1,3,0,9,6}[i],i==0?0xffffbb33:i==4?RED:WHITE);text(d,label(i),c+27,y+3,WHITE,list-91);text(d,description(i),c+27,y+14,MUTED,list-91);
+                final int i=items.get(page*per+row);int y=top+row*rh;panel(d,c,y,list,rh-2,selectedWidget==i||over(c,y,list,24)?ACTIVE:SURFACE);glyph(d,c+8,y+7,new int[]{14,10,11,4,15,13,12,2,5,3,3,1,3,0,15,6}[i],i==0?0xffffbb33:i==4?RED:WHITE);text(d,label(i),c+27,y+3,WHITE,list-91);text(d,description(i),c+27,y+14,MUTED,list-91);
                 hits.add(new Hit(c,y,list-66,rh-3,()->selectedWidget=i));glyph(d,c+list-17,y+7,9,MUTED);hits.add(new Hit(c+list-23,y,23,24,()->{selectedWidget=i;editing=true;}));
                 switcher(d,c+list-58,y+6,on[i],()->{selectedWidget=i;on[i]=!on[i];save();});
             }
             if(preview>0){int v=c+list+8,i=selectedWidget;panel(d,v,40,preview,257,0xff141417);top=45;text(d,tr("PREVIEW","VISTA PREVIA"),v+6,top+7,MUTED,preview-12);text(d,label(i),v+6,top+20,WHITE,preview-12);
-                int yy=top+36;d.rect(v+6,yy,preview-12,94,0xff243443);
+                int yy=top+36;panel(d,v+6,yy,preview-12,94,0xff202d36);
+                // Neutral HUD preview, not a simulated frame-rate or game screenshot.
+                for(int row=0;row<6;row++)d.rect(v+9,yy+52+row*6,preview-18,6,0xff1c282d+row*0x010101);
+                if(!IDS[i].equals("keys")&&!IDS[i].equals("crosshair")){panel(d,v+10,yy+8,preview-20,19,0xff14171a);d.rect(v+10,yy+10,2,15,0xff28c65b);}
                 if(IDS[i].equals("keys")){d.pushScale(v+11,yy+22,1.1f);keys(d);d.pop();}
                 else if(IDS[i].equals("crosshair")){d.pushScale(v+6,yy,1f);drawCrosshair(d,preview-12,94);d.pop();}
-                else text(d,value(IDS[i]),v+10,yy+12,WHITE,preview-20);
+                else text(d,value(IDS[i]),v+15,yy+14,WHITE,preview-30);
                 if(yy+65<bottom-23){text(d,"Size "+sizes[i]+"%",v+6,yy+104,MUTED,preview-12);button(d,"−",v+6,yy+116,24,16,false,()->{if(!IDS[i].equals("scoreboard"))sizes[i]=Math.max(75,sizes[i]-25);save();});button(d,"+",v+34,yy+116,24,16,false,()->{if(!IDS[i].equals("scoreboard"))sizes[i]=Math.min(150,sizes[i]+25);save();});}
             }
             int by=bottom-18;button(d,tr("Edit HUD in-game","Editar HUD"),c+list+16,245,177,25,false,()->editing=true);
@@ -261,11 +265,27 @@ public final class Core {
             text(d,tr("Quick HUD presets","Perfiles HUD rápidos"),c,top+18,MUTED,cw);int bw=(cw-8)/3;button(d,"PvP",c,top+31,bw,19,false,()->profile("PvP"));button(d,"Survival",c+bw+4,top+31,bw,19,false,()->profile("Survival"));button(d,"Minimal",c+2*(bw+4),top+31,bw,19,false,()->profile("Minimal"));
             text(d,tr("Saved version profiles: manage in the launcher.","Config. por versión: administrar en launcher."),c,top+60,MUTED,cw);
         }else{
-            int yy=top,spacing=21;button(d,tr("Language: English","Idioma: Español"),c,yy,cw,18,false,()->{language=language.equals("es")?"en":"es";save();});yy+=spacing;
-            button(d,tr("Cosmetics key: ","Tecla cosméticos: ")+(char)cosmeticsKey,c,yy,cw,18,false,()->{cosmeticsKey=cosmeticsKey==67?75:cosmeticsKey==75?79:67;save();});yy+=spacing;
-            if(yy+18<bottom){button(d,tr("Widget backgrounds","Fondo de widgets"),c,yy,cw,18,background,()->{background=!background;save();});yy+=spacing;}
-            if(yy+18<bottom){button(d,tr("Accent: ","Color: ")+new String[]{"Red","Gold","Blue"}[theme],c,yy,cw,18,true,()->{theme=(theme+1)%3;save();});yy+=spacing;}
-            if(yy+18<bottom)button(d,tr("Crosshair: ","Mira: ")+new String[]{"Cross","Dot","Long"}[style],c,yy,cw,18,enabled("crosshair"),()->{style=(style+1)%3;save();});
+            int leftWidth=237,right=c+leftWidth+12,rightWidth=cw-leftWidth-12;
+            text(d,tr("Preferences","Preferencias"),c,top,WHITE,leftWidth);
+            int yy=top+15,spacing=30;
+            button(d,tr("Language: English","Idioma: Español"),c,yy,leftWidth,26,false,()->{language=language.equals("en")?"es":"en";save();});yy+=spacing;
+            button(d,tr("Cosmetics key: ","Tecla cosméticos: ")+(char)cosmeticsKey,c,yy,leftWidth,26,false,()->{cosmeticsKey=cosmeticsKey==67?75:cosmeticsKey==75?79:67;save();});yy+=spacing;
+            panel(d,c,yy,leftWidth,26,SURFACE);text(d,tr("Widget backgrounds","Fondo de widgets"),c+7,yy+9,WHITE,leftWidth-42);switcher(d,c+leftWidth-33,yy+7,background,()->{background=!background;save();});yy+=spacing;
+            button(d,tr("Accent: ","Color: ")+new String[]{"Red","Gold","Blue"}[theme],c,yy,leftWidth,26,false,()->{theme=(theme+1)%3;save();});yy+=spacing;
+            button(d,tr("Crosshair: ","Mira: ")+new String[]{"Cross","Dot","Long"}[style],c,yy,leftWidth,26,false,()->{style=(style+1)%3;save();});
+            text(d,tr("Profiles and presets","Perfiles y ajustes"),right,top,WHITE,rightWidth);
+            String[] names={tr("Competitive","Competitivo"),tr("Performance","Rendimiento"),tr("Balanced","Equilibrado"),tr("Quality","Calidad"),tr("Minimal HUD","HUD mínimo")};
+            String[] hints={tr("PvP HUD profile","Perfil HUD PvP"),tr("Maximum FPS","Máximo FPS"),tr("Balanced graphics","Gráficos equilibrados"),tr("Preferred visuals","Prioriza gráficos"),tr("Less on screen","Menos elementos")};
+            String[] codes={"pvp","fps","balanced","quality","minimal"};
+            for(int i=0;i<names.length;i++){
+                final String code=codes[i];int y=top+15+i*34;boolean active=preset.equals(code);
+                panel(d,right,y,rightWidth,30,active?0xff3a3020:over(right,y,rightWidth,30)?ACTIVE:SURFACE);
+                glyph(d,right+6,y+8,i==0?1:14,active?0xffffcb53:MUTED);
+                text(d,names[i],right+24,y+5,active?0xffffcb53:WHITE,rightWidth-44);
+                text(d,hints[i],right+24,y+17,MUTED,rightWidth-44);
+                hits.add(new Hit(right,y,rightWidth,30,()->{if(code.equals("pvp"))profile("PvP");else if(code.equals("minimal"))profile("Minimal");else presetRequest(code);}));
+            }
+
         }
         if(tab<4&&!cosmeticsMenu){int k=345;for(String mode:new String[]{"PvP","Survival","Minimal"}){button(d,mode,k,303,73,19,false,()->profile(mode));k+=79;}}
         text(d,System.currentTimeMillis()<noticeUntil?notice:"Right Shift / ESC",c,b+ph-11,System.currentTimeMillis()<noticeUntil?accent():MUTED,209);

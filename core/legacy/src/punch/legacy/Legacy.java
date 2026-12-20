@@ -50,35 +50,11 @@ public final class Legacy implements Platform {
             Field f=GuiScreen.class.getDeclaredField(HOOKS.getProperty("buttonlist"));f.setAccessible(true);
             List<GuiButton> list=(List<GuiButton>)f.get(screen);
             for(GuiButton b:list)if(b.field_146127_k==BUTTON)return;
-            // Place Punch Mods in a genuinely free vertical slot. Vanilla main-menu and
-            // pause-menu layouts differ, and fixed Y coordinates overlap at some scales.
-            int buttonWidth=Math.min(200,Math.max(120,screen.field_146294_l-24));
-            int buttonX=(screen.field_146294_l-buttonWidth)/2;
-            int buttonHeight=20;
-            int buttonY=findFreeButtonY(list,buttonX,buttonWidth,buttonHeight,screen.field_146295_m);
-            list.add(new GuiButton(BUTTON,buttonX,buttonY,buttonWidth,buttonHeight,"Punch Mods"));
+            java.util.List<int[]> bounds=new java.util.ArrayList<int[]>();
+            for(GuiButton b:list)if(b.field_146125_m)bounds.add(new int[]{b.field_146128_h,b.field_146129_i,b.func_146117_b(),20});
+            int[] placement=punch.core.MenuPlacement.find(screen.field_146294_l,screen.field_146295_m,bounds);
+            if(placement!=null)list.add(new GuiButton(BUTTON,placement[0],placement[1],placement[2],20,"Punch Mods"));
         }catch(Exception ex){System.err.println("[Punch Core] Could not add menu button: "+ex.getClass().getSimpleName());}
-    }
-    private static int findFreeButtonY(List<GuiButton> buttons,int x,int width,int height,int screenHeight){
-        int maxBottom=0;
-        for(GuiButton b:buttons)maxBottom=Math.max(maxBottom,b.field_146129_i+b.field_146121_g);
-        int last=Math.max(4,screenHeight-height-8);
-        // Prefer a position after the last vanilla button.
-        for(int y=Math.min(last,maxBottom+8);y<=last;y+=2)
-            if(freeButtonSlot(buttons,x,y,width,height))return y;
-        // If the bottom area is occupied, find the first free gap in the menu column.
-        for(int y=8;y<=last;y+=2)
-            if(freeButtonSlot(buttons,x,y,width,height))return y;
-        // Extremely small windows: keep the button visible at the bottom edge.
-        return Math.max(2,screenHeight-height-4);
-    }
-    private static boolean freeButtonSlot(List<GuiButton> buttons,int x,int y,int width,int height){
-        for(GuiButton b:buttons){
-            boolean horizontal=x<b.field_146128_h+b.field_146120_f&&x+width>b.field_146128_h;
-            boolean vertical=y<b.field_146129_i+b.field_146121_g&&y+height>b.field_146129_i;
-            if(horizontal&&vertical)return false;
-        }
-        return true;
     }
     public static boolean action(GuiScreen screen,GuiButton b){if(b.field_146127_k!=BUTTON)return false;ensure();if(adapter!=null)adapter.open(screen);return true;}
     void open(GuiScreen from){parent=from;core.open();mc().func_147108_a(new PunchScreen());}

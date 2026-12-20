@@ -5,6 +5,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
@@ -19,7 +20,14 @@ public abstract class MenuMixin {
     private void punch$menu(MinecraftClient mc,int w,int h,CallbackInfo ci){
         Screen s=(Screen)(Object)this;
         if(Modern.INSTANCE!=null&&(s instanceof TitleScreen||s instanceof GameMenuScreen)){
-            int bw=200,bx=w/2-100,by=Math.min(h-23,s instanceof TitleScreen?h/4+144:h/4+152);
+            java.util.List<int[]> bounds=new java.util.ArrayList<int[]>();
+            for(Element el:s.children())if(el instanceof ClickableWidget){
+                ClickableWidget b=(ClickableWidget)el;
+                if(b.visible)bounds.add(new int[]{b.getX(),b.getY(),b.getWidth(),b.getHeight()});
+            }
+            int[] placement=punch.core.MenuPlacement.find(w,h,bounds);
+            if(placement==null)return;
+            int bx=placement[0],by=placement[1],bw=placement[2];
             punch$add(ButtonWidget.builder(Text.literal("Punch Mods"),button->Modern.INSTANCE.open(s)).dimensions(bx,by,bw,20).build());
         }
     }
