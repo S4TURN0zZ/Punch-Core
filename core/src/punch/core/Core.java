@@ -159,6 +159,32 @@ public final class Core {
         d.rect(x+2,y,w-4,h,color);d.rect(x,y+2,2,h-4,color);d.rect(x+w-2,y+2,2,h-4,color);
     }
     boolean over(int x,int y,int w,int h){return mouseX>=x&&mouseX<x+w&&mouseY>=y&&mouseY<y+h;}
+    // Modern launcher-style category pictograms. HUD widget glyphs remain bitmap;
+    // navigation icons use thin, clean silhouettes like the desktop launcher.
+    void categoryIcon(Canvas d,int x,int y,int n,int col){
+        switch(n){
+            case 0: // monitor
+            case 5:
+                d.rect(x+2,y+2,14,10,col);d.rect(x+4,y+4,10,6,BG);d.rect(x+8,y+12,2,2,col);d.rect(x+5,y+14,8,2,col);break;
+            case 1: // crossed swords
+                d.rect(x+3,y+2,2,12,col);d.rect(x+5,y+5,2,2,col);d.rect(x+7,y+7,2,2,col);d.rect(x+9,y+9,2,2,col);d.rect(x+11,y+11,2,4,col);
+                d.rect(x+13,y+2,2,12,col);d.rect(x+11,y+5,2,2,col);d.rect(x+9,y+7,2,2,col);d.rect(x+7,y+9,2,2,col);d.rect(x+5,y+11,2,4,col);break;
+            case 2: // movement
+                d.rect(x+8,y+1,4,4,col);d.rect(x+7,y+6,5,4,col);d.rect(x+4,y+8,4,2,col);d.rect(x+11,y+8,4,2,col);d.rect(x+5,y+11,2,5,col);d.rect(x+12,y+11,2,5,col);break;
+            case 3: // eye
+                d.rect(x+2,y+7,3,2,col);d.rect(x+5,y+4,2,2,col);d.rect(x+7,y+3,4,2,col);d.rect(x+11,y+4,2,2,col);d.rect(x+13,y+7,3,2,col);d.rect(x+5,y+10,2,2,col);d.rect(x+7,y+11,4,2,col);d.rect(x+11,y+10,2,2,col);d.rect(x+8,y+6,4,4,col);d.rect(x+9,y+7,2,2,BG);break;
+            case 4: // performance chart
+                d.rect(x+2,y+12,3,4,col);d.rect(x+6,y+9,3,7,col);d.rect(x+10,y+5,3,11,col);d.rect(x+14,y+1,2,15,col);break;
+            case 6: // add
+                d.rect(x+8,y+2,3,13,col);d.rect(x+3,y+7,13,3,col);break;
+            case 7: // sliders
+                d.rect(x+2,y+3,14,2,col);d.rect(x+2,y+8,14,2,col);d.rect(x+2,y+13,14,2,col);d.rect(x+5,y+1,3,6,col);d.rect(x+11,y+6,3,6,col);d.rect(x+6,y+11,3,6,col);break;
+            case 8: // cosmetics sparkle
+                d.rect(x+8,y+1,2,5,col);d.rect(x+6,y+6,6,2,col);d.rect(x+8,y+8,2,7,col);d.rect(x+2,y+4,2,2,col);d.rect(x+14,y+11,2,2,col);break;
+            default: // settings gear
+                d.rect(x+7,y+1,4,4,col);d.rect(x+7,y+12,4,4,col);d.rect(x+1,y+7,4,4,col);d.rect(x+13,y+7,4,4,col);d.rect(x+5,y+5,8,8,col);d.rect(x+7,y+7,4,4,BG);break;
+        }
+    }
     void glyph(Canvas d,int x,int y,int n,int col){
         String[] rows=ICONS[n%ICONS.length].split("/");
         for(int j=0;j<rows.length;j++)for(int k=0;k<rows[j].length();k++)if(rows[j].charAt(k)=='1')d.rect(x+k*2,y+j*2,2,2,col);
@@ -206,7 +232,7 @@ public final class Core {
         int current=cosmeticsMenu?8:tab;
         for(int j=0;j<tabs.length;j++){final int t=j;int y=50+j*26;
             if(current==j||over(14,y,99,23)){panel(d,14,y,99,23,current==j?0xff51212a:ACTIVE);if(current==j){d.rect(14,y+3,3,17,RED);d.rect(18,y+3,1,17,0xff8f2a38);}}
-            glyph(d,23,y+6,j,WHITE);text(d,tabs[j],39,y+8,current==j?WHITE:0xffccccd0,73);
+            categoryIcon(d,19,y+3,j,current==j?WHITE:0xffb8bdc8);text(d,tabs[j],42,y+8,current==j?WHITE:0xffccccd0,70);
             hits.add(new Hit(14,y,99,23,()->{tab=t;page=0;cosmeticsMenu=t==8;}));}
         glyph(d,c,52,current,WHITE);text(d,tabs[current],c+18,51,WHITE,200);
         text(d,cosmeticsMenu?tr("Customize your character","Personaliza tu personaje"):current<4?tr("Choose what appears on screen","Elige qué mostrar en pantalla"):"Punch Client  "+VERSION,c+18,64,MUTED,225);
