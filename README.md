@@ -15,8 +15,9 @@ inicio/pausa abren la misma interfaz. Los cambios de mods se aplican al siguient
 
 ## Compilar
 Requisitos: Python 3.10+, JDK 21 y conexión a repositorios de dependencias.
-Desde la raíz del launcher:
+Desde la raíz del repositorio Punch-Core (crea bundled si falta):
 ```sh
+mkdir -p bundled
 python core/tools/prepare.py /tmp/punch-core-cache 1.8.9 1.12.2 1.16.5 1.20.1 1.21 1.21.1
 python core/tools/build_legacy.py /tmp/punch-core-cache 1.8.9 1.12.2
 python core/tools/build_modern.py /tmp/punch-core-cache 1.16.5 1.20.1 1.21 1.21.1
@@ -31,3 +32,7 @@ permiten comprobar la instalación; una nueva compilación puede generar hashes 
 El build no prueba una ventana Minecraft real. Para validar manualmente, prueba
 los dos modos de cuenta, botón inicial, pausa, Shift derecho, HUD, packs y salida
 en cada versión; verifica OptiFine HD U M5 real con el perfil 1.8.9.
+
+## Integración con el launcher
+
+Copia los seis archivos punch-core-*.jar y core-manifest.json generados en bundled/ al directorio bundled/ del repositorio https://github.com/S4TURN0zZ/Punch-Client. Conserva los otros JAR de compatibilidad que ya contiene el launcher. Ejecuta las pruebas del launcher antes de confirmar los cambios. El flujo de Windows del repositorio privado Punch-Web compila una revisión concreta del launcher, con los módulos que contiene esa revisión.
