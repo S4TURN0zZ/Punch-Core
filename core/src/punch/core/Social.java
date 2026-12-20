@@ -7,9 +7,15 @@ import com.google.gson.*;
 public final class Social {
     private static Set<String> badges=Collections.emptySet();
     private static long expires,nextRead,nextWrite;
+    private static boolean hidden;
     private static String last="";
     public static String id(UUID id){return id==null?"":id.toString().replace("-","");}
-    public static boolean has(UUID uid){return uid!=null&&System.currentTimeMillis()<expires&&badges.contains(id(uid));}
+    /** Own badge is a local brand marker, not proof of Minecraft ownership or paid membership. */
+    public static boolean has(UUID uid){
+        if(uid==null||hidden||last.isEmpty())return false;
+        String value=id(uid);
+        return value.equals(last)||(System.currentTimeMillis()<expires&&badges.contains(value));
+    }
     public static void tick(Path dir,UUID self,Collection<UUID> roster){
         long now=System.currentTimeMillis();String current=id(self);
         if(!current.equals(last)){badges=Collections.emptySet();expires=0;nextRead=0;nextWrite=0;last=current;}
@@ -26,7 +32,8 @@ public final class Social {
             }catch(Exception ignored){}
         }
         if(self==null){badges=Collections.emptySet();return;}
-        if(now<nextRead)return;nextRead=now+2000;
+        if(now<nextRead)return;nextRead=now+1000;
+        hidden=Files.exists(dir.resolve("punch-social-hide"));
         try{
             Path file=dir.resolve("punch-social-display.json");
             if(Files.size(file)>32768)throw new IllegalArgumentException();

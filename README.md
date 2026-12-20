@@ -45,3 +45,9 @@ Right Shift → Social displays the local account's friend status and a per-prof
 The launcher/web manages invitations and privacy. Verified presence requires a linked Minecraft
 account and an active Microsoft game session; offline identities cannot publish badges.
 No client-brand packet is impersonated. Actual in-game visual tests remain required.
+
+### Badge rendering correction (0.1)
+The local player's own Punch logo is a local UI marker, even without a Punch account or
+presence response. Other players' logos still require a valid, unexpired verified presence
+match. The per-profile toggle disables both. Legacy hooks cover TAB and existing visible
+player name labels, including the OptiFine self-label path; they do not force hidden names.

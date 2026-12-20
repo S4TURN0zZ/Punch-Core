@@ -26,14 +26,22 @@ public final class PunchTransformer implements IClassTransformer {
         if(bytes==null)return null;
         String owner=name.replace('.','/');
         boolean mc=owner.equals(get("minecraft")),hud=owner.equals(get("hud")),screen=owner.equals(get("screen")),menu=owner.equals(get("title"))||owner.equals(get("pause"));
-        boolean tab=owner.equals(get("tab")),label=owner.equals(get("label")),font=owner.equals(get("font"));
-        if(!mc&&!hud&&!screen&&!menu&&!tab&&!label&&!font)return bytes;
+        boolean tab=owner.equals(get("tab")),label=owner.equals(get("label")),living=owner.equals(get("living")),font=owner.equals(get("font"));
+        if(!mc&&!hud&&!screen&&!menu&&!tab&&!label&&!living&&!font)return bytes;
         try{
             ClassNode node=new ClassNode();new ClassReader(bytes).accept(node,0);int count=0;
             for(Object method:node.methods){MethodNode m=(MethodNode)method;
                 if(tab&&method(m,"socialtab")){for(AbstractInsnNode n:m.instructions.toArray())if(n.getOpcode()==Opcodes.ARETURN){InsnList i=new InsnList();i.add(new VarInsnNode(Opcodes.ALOAD,1));i.add(invoke("socialTab","(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/String;"));m.instructions.insertBefore(n,i);}count++;}
                 if(label&&method(m,"sociallabel")){InsnList i=new InsnList();i.add(new VarInsnNode(Opcodes.ALOAD,1));i.add(new VarInsnNode(Opcodes.ALOAD,2));i.add(invoke("socialLabel","(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;"));i.add(new VarInsnNode(Opcodes.ASTORE,2));m.instructions.insert(i);count++;}
-                if(font&&(method(m,"glyph")||method(m,"width"))){boolean glyph=method(m,"glyph");InsnList i=new InsnList();LabelNode next=new LabelNode();i.add(new VarInsnNode(Opcodes.ILOAD,1));i.add(new LdcInsnNode(0xe001));i.add(new JumpInsnNode(Opcodes.IF_ICMPNE,next));if(glyph){i.add(new VarInsnNode(Opcodes.ALOAD,0));i.add(invoke("socialGlyph","(L"+get("font")+";)F"));i.add(new InsnNode(Opcodes.FRETURN));}else{i.add(new IntInsnNode(Opcodes.BIPUSH,9));i.add(new InsnNode(Opcodes.IRETURN));}i.add(next);i.add(new FrameNode(Opcodes.F_SAME,0,null,0,null));m.instructions.insert(i);count++;}
+                if(living&&method(m,"socialliving")){
+                    for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
+                        MethodInsnNode call=(MethodInsnNode)n;
+                        if(call.name.equals(get("formatted.name"))&&call.owner.equals(get("formatted.owner"))&&call.desc.equals("()Ljava/lang/String;")){
+                            InsnList i=new InsnList();i.add(new VarInsnNode(Opcodes.ALOAD,1));i.add(invoke("socialLivingLabel","(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/String;"));m.instructions.insert(n,i);count++;
+                        }
+                    }
+                }
+                if(font&&(method(m,"glyph")||method(m,"width")||(m.name.equals("getCharWidthFloat")&&m.desc.equals("(C)F")))){boolean glyph=method(m,"glyph"),floatWidth=!glyph&&m.desc.equals("(C)F");InsnList i=new InsnList();LabelNode next=new LabelNode();i.add(new VarInsnNode(Opcodes.ILOAD,1));i.add(new LdcInsnNode(0xe001));i.add(new JumpInsnNode(Opcodes.IF_ICMPNE,next));if(glyph){i.add(new VarInsnNode(Opcodes.ALOAD,0));i.add(new FieldInsnNode(Opcodes.GETFIELD,node.name,get("fontx"),"F"));i.add(new VarInsnNode(Opcodes.ALOAD,0));i.add(new FieldInsnNode(Opcodes.GETFIELD,node.name,get("fonty"),"F"));i.add(invoke("socialGlyph","(FF)F"));i.add(new InsnNode(Opcodes.FRETURN));}else if(floatWidth){i.add(new LdcInsnNode(9f));i.add(new InsnNode(Opcodes.FRETURN));}else{i.add(new IntInsnNode(Opcodes.BIPUSH,9));i.add(new InsnNode(Opcodes.IRETURN));}i.add(next);i.add(new FrameNode(Opcodes.F_SAME,0,null,0,null));m.instructions.insert(i);count++;}
                 if(mc&&method(m,"tick")){returns(m,"tick","()V",false);count++;}
                 if(hud&&method(m,"render")){returns(m,"hud","()V",false);count++;}
                 if(hud&&method(m,"score")){returns(m,"afterScore","()V",false);guard(m,"beforeScore","()Z",false,false);count++;}

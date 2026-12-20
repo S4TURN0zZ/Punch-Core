@@ -39,23 +39,32 @@ public final class Legacy implements Platform {
         Social.tick(adapter.configDir(),adapter.playing()?mc().field_71439_g.func_110124_au():null,roster);
     }
     public static String socialTab(String text,Object entry){return entry instanceof NetworkPlayerInfo&&Social.has(((NetworkPlayerInfo)entry).func_178845_a().getId())?"\uE001 "+text:text;}
-    public static String socialLabel(Object entity,String text){return entity instanceof net.minecraft.entity.player.EntityPlayer&&text!=null&&text.replaceAll("§.","").contains(((net.minecraft.entity.player.EntityPlayer)entity).func_70005_c_())&&Social.has(((net.minecraft.entity.player.EntityPlayer)entity).func_110124_au())?"\uE001 "+text:text;}
+    public static String socialLabel(Object entity,String text){
+        if(!(entity instanceof net.minecraft.entity.player.EntityPlayer)||text==null||text.indexOf('\uE001')>=0)return text;
+        net.minecraft.entity.player.EntityPlayer player=(net.minecraft.entity.player.EntityPlayer)entity;
+        String plain=text.replaceAll("§.",""),display=player.func_145748_c_().func_150254_d().replaceAll("§.","");
+        return (plain.equals(display)||plain.contains(player.func_70005_c_()))&&Social.has(player.func_110124_au())?"\uE001 "+text:text;
+    }
+    public static String socialLivingLabel(String text,Object entity){return socialLabel(entity,text);}
     static net.minecraft.util.ResourceLocation badge;
-    public static float socialGlyph(FontRenderer font){
+    static boolean glyphLogged,glyphFailed;
+    public static float socialGlyph(float x,float y){
         try{
-            Field fx=FontRenderer.class.getDeclaredField(HOOKS.getProperty("fontx")),fy=FontRenderer.class.getDeclaredField(HOOKS.getProperty("fonty"));fx.setAccessible(true);fy.setAccessible(true);
-            float x=fx.getFloat(font),y=fy.getFloat(font);
-            if(badge==null)try(InputStream in=Legacy.class.getResourceAsStream("/assets/punch/textures/font/badge.png")){
-                badge=mc().func_110434_K().func_110578_a("punch_badge",new net.minecraft.client.renderer.texture.DynamicTexture(javax.imageio.ImageIO.read(in)));
-            }
             int oldTexture=GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+            java.nio.FloatBuffer rgba=org.lwjgl.BufferUtils.createFloatBuffer(4);
+            GL11.glGetFloat(GL11.GL_CURRENT_COLOR,rgba);
+            float alpha=rgba.get(3);
             GL11.glPushAttrib(GL11.GL_CURRENT_BIT|GL11.GL_ENABLE_BIT|GL11.GL_TEXTURE_BIT|GL11.GL_COLOR_BUFFER_BIT);
             try{
+                if(badge==null)try(InputStream in=Legacy.class.getResourceAsStream("/assets/punch/textures/font/badge.png")){
+                    badge=mc().func_110434_K().func_110578_a("punch_badge",new net.minecraft.client.renderer.texture.DynamicTexture(javax.imageio.ImageIO.read(in)));
+                }
                 GL11.glEnable(GL11.GL_TEXTURE_2D);GL11.glEnable(GL11.GL_BLEND);GL11.glBlendFunc(GL11.GL_SRC_ALPHA,GL11.GL_ONE_MINUS_SRC_ALPHA);
-                GL11.glColor4f(1,1,1,1);mc().func_110434_K().func_110577_a(badge);
+                GL11.glColor4f(1,1,1,alpha);mc().func_110434_K().func_110577_a(badge);
                 GL11.glBegin(GL11.GL_QUADS);GL11.glTexCoord2f(0,0);GL11.glVertex2f(x,y);GL11.glTexCoord2f(0,1);GL11.glVertex2f(x,y+8);GL11.glTexCoord2f(1,1);GL11.glVertex2f(x+8,y+8);GL11.glTexCoord2f(1,0);GL11.glVertex2f(x+8,y);GL11.glEnd();
             }finally{net.minecraft.client.renderer.GlStateManager.func_179144_i(oldTexture);GL11.glPopAttrib();}
-        }catch(Exception ignored){}
+            if(!glyphLogged){glyphLogged=true;System.out.println("[Punch Social] Badge texture rendered");}
+        }catch(Exception ex){if(!glyphFailed){glyphFailed=true;System.err.println("[Punch Social] Badge texture error: "+ex.getClass().getSimpleName());}}
         return 9f;
     }
     public static void hud(){ensure();if(core==null||!adapter.playing()||mc().field_71474_y.field_74319_N||mc().field_71462_r instanceof PunchScreen)return;

@@ -13,6 +13,6 @@ import punch.modern.SocialText;
 public class SocialLabelMixin {
     @ModifyVariable(method="method_3926(Lnet/minecraft/class_1297;Lnet/minecraft/class_2561;Lnet/minecraft/class_4587;Lnet/minecraft/class_4597;IF)V",at=@At("HEAD"),argsOnly=true,ordinal=0,remap=false)
     private Text punch$badge(Text value,Entity entity,Text original,MatrixStack matrices,VertexConsumerProvider vertices,int light,float delta){
-        return entity instanceof PlayerEntity && value.getString().contains(((PlayerEntity)entity).getGameProfile().getName())?SocialText.badge(entity.getUuid(),value):value;
+        return entity instanceof PlayerEntity && (value.getString().contains(((PlayerEntity)entity).getGameProfile().getName())||value.getString().equals(entity.getDisplayName().getString()))?SocialText.badge(entity.getUuid(),value):value;
     }
 }
