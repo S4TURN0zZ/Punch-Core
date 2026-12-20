@@ -215,12 +215,12 @@ public final class Core {
         text(d,"PUNCH",48,13,WHITE,64);text(d,"CLIENT",48,24,MUTED,64);
         button(d,tr("English","Español"),451,11,76,20,false,()->{language=language.equals("en")?"es":"en";save();});
         button(d,"X",554,11,21,20,false,()->close());
-        String[] tabs={ "HUD","PvP",tr("Movement","Movimiento"),tr("Visual","Visual"),tr("Performance","Rendimiento"),tr("Display","Pantalla"),"Add-ons","Mode Configs",tr("Cosmetics","Cosméticos"),tr("Settings","Ajustes")};
+        String[] tabs={ "HUD","PvP",tr("Movement","Movimiento"),tr("Visual","Visual"),tr("Performance","Rendimiento"),tr("Display","Pantalla"),"Add-ons","Mode Configs",tr("Cosmetics","Cosméticos"),tr("Settings","Ajustes"),"Social"};
         int current=cosmeticsMenu?8:tab;
-        for(int j=0;j<tabs.length;j++){final int t=j;int y=50+j*26;
-            if(current==j||over(14,y,99,23)){panel(d,14,y,99,23,current==j?0xff792a32:SURFACE);}
-            glyph(d,21,y+5,j,current==j?WHITE:MUTED);text(d,tabs[j],39,y+8,current==j?WHITE:0xffccccd0,73);
-            hits.add(new Hit(14,y,99,23,()->{tab=t;page=0;cosmeticsMenu=t==8;}));}
+        for(int j=0;j<tabs.length;j++){final int t=j;int y=46+j*22;
+            if(current==j||over(14,y,99,21)){panel(d,14,y,99,21,current==j?0xff792a32:SURFACE);}
+            glyph(d,21,y+5,j,current==j?WHITE:MUTED);text(d,tabs[j],39,y+6,current==j?WHITE:0xffccccd0,73);
+            hits.add(new Hit(14,y,99,21,()->{tab=t;page=0;cosmeticsMenu=t==8;}));}
         largeGlyph(d,c,47,current,WHITE);text(d,tab==9&&!cosmeticsMenu?tr("Configuration Manager","Configuración"):tabs[current],c+24,51,WHITE,235);
         text(d,cosmeticsMenu?tr("Customize your character","Personaliza tu personaje"):current<4?tr("Choose what appears on screen","Elige qué mostrar en pantalla"):tab==9?tr("Save and manage your configuration","Guarda y gestiona tu configuración"):"Punch Client  "+VERSION,c+24,64,MUTED,280);
         int top=82,bottom=291;
@@ -264,6 +264,20 @@ public final class Core {
             JsonObject profile=display("punch-mode-display.json");String n=js(profile,"name");text(d,n.isEmpty()?tr("No active saved configuration","Sin configuración activa"):n,c,top,WHITE,cw);
             text(d,tr("Quick HUD presets","Perfiles HUD rápidos"),c,top+18,MUTED,cw);int bw=(cw-8)/3;button(d,"PvP",c,top+31,bw,19,false,()->profile("PvP"));button(d,"Survival",c+bw+4,top+31,bw,19,false,()->profile("Survival"));button(d,"Minimal",c+2*(bw+4),top+31,bw,19,false,()->profile("Minimal"));
             text(d,tr("Saved version profiles: manage in the launcher.","Config. por versión: administrar en launcher."),c,top+60,MUTED,cw);
+        }else if(tab==10){
+            JsonObject social=display("punch-social-friends.json");boolean valid=false;
+            try{long expires=social.get("expires").getAsLong();valid=expires>System.currentTimeMillis()/1000&&expires<=System.currentTimeMillis()/1000+45;}catch(Exception ignored){}
+            boolean hidden=Files.exists(file("punch-social-hide"));
+            panel(d,c,top,cw,29,SURFACE);text(d,tr("Punch badges on names & TAB","Insignias en nombres y TAB"),c+8,top+9,WHITE,cw-55);
+            switcher(d,c+cw-34,top+7,!hidden,()->{try{if(Files.exists(file("punch-social-hide")))Files.delete(file("punch-social-hide"));else Files.write(file("punch-social-hide"),new byte[0]);}catch(IOException e){note("Unable to save");}});
+            text(d,!valid?tr("Connect to Punch in the launcher","Conecta Punch desde el launcher"):!"true".equals(js(social,"enabled"))?tr("Social disabled","Social desactivado"):!"true".equals(js(social,"minecraft_linked"))?tr("Link Minecraft on the website","Vincula Minecraft en la web"):tr("Verified presence enabled","Presencia verificada activa"),c,top+36,MUTED,cw);
+            if(valid&&social.has("friends")&&social.get("friends").isJsonArray()){
+                JsonArray friends=social.getAsJsonArray("friends");int per=5,pages=Math.max(1,(friends.size()+per-1)/per);page=clamp(page,0,pages-1);
+                for(int i=0;i<per&&page*per+i<friends.size();i++){if(!friends.get(page*per+i).isJsonObject())continue;JsonObject f=friends.get(page*per+i).getAsJsonObject();int yy=top+51+i*23;panel(d,c,yy,cw,21,SURFACE);text(d,js(f,"username"),c+7,yy+6,WHITE,cw-119);String status=js(f,"status");boolean online=f.has("online")&&f.get("online").getAsBoolean();text(d,status.equals("friend")?(online?tr("In game","Jugando"):tr("Offline","Desconectado")):status.equals("incoming")?tr("Incoming request","Solicitud recibida"):tr("Request sent","Enviada"),c+cw-112,yy+6,online?0xff52dd79:MUTED,105);}
+                if(friends.size()==0)text(d,tr("No friends yet","No hay amigos aún"),c,top+58,MUTED,cw);
+                arrows(d,c,bottom-20,cw,pages);
+            }
+            text(d,tr("Manage friends and privacy in Punch Account.","Gestiona amigos y privacidad en Punch Account."),c,bottom-1,MUTED,cw);
         }else{
             int leftWidth=237,right=c+leftWidth+12,rightWidth=cw-leftWidth-12;
             text(d,tr("Preferences","Preferencias"),c,top,WHITE,leftWidth);

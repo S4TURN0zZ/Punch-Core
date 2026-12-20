@@ -7,6 +7,11 @@ for v in versions:
  with tempfile.TemporaryDirectory() as tmp:
   t=pathlib.Path(tmp);src=t/"src";shutil.copytree(root/"modern/src",src)
   if v in ("1.16.5","1.20.1"):
+   p=src/"punch/modern/SocialText.java";q=p.read_text().replace('Identifier.of("punch","social")','new Identifier("punch","social")')
+   if v=="1.16.5":q=q.replace('import net.minecraft.text.Text;','import net.minecraft.text.Text;\nimport net.minecraft.text.LiteralText;').replace('Text.literal(', 'new LiteralText(')
+   p.write_text(q)
+   p=src/"punch/modern/mixin/SocialLabelMixin.java";p.write_text(p.read_text().replace("IF)V","I)V").replace(",float delta",""))
+  if v in ("1.16.5","1.20.1"):
    p=src/"punch/modern/Modern.java";p.write_text(p.read_text().replace("d,x-scale,y-2*scale-6,x+scale,y+6,scale,0.0f,x-dx,y-scale-dy,",("" if v=="1.16.5" else "d,")+"x,y,scale,dx,dy,"))
   if v=="1.16.5":
    p=src/"punch/modern/Modern.java";q=p.read_text()
@@ -32,6 +37,8 @@ for v in versions:
   named=t/"punch-named.jar"
   with zipfile.ZipFile(named,"w",zipfile.ZIP_DEFLATED) as z:
    for f in classes.rglob("*.class"):z.write(f,f.relative_to(classes).as_posix())
+   for f in (root/"assets").rglob("*"):
+    if f.is_file():z.write(f,f.relative_to(root).as_posix())
    mix=json.loads((root/"modern/mixins.json").read_text());mix["compatibilityLevel"]="JAVA_"+rel
    z.writestr("punch-core.mixins.json",json.dumps(mix))
    z.writestr("fabric.mod.json",json.dumps({"schemaVersion":1,"id":"punch_hud","version":"0.1.0","name":"Punch Core","description":"Original native Punch Mods + modular HUD","environment":"client","entrypoints":{"client":["punch.modern.Modern"]},"mixins":["punch-core.mixins.json"],"depends":{"fabricloader":">=0.16.0","minecraft":"="+v,"java":">="+rel}}))

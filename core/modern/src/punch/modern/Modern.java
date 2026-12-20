@@ -30,6 +30,8 @@ public final class Modern implements ClientModInitializer,Platform {
         if(down&&!a.shift&&c.currentScreen==null&&c.player!=null)a.open(null);
         a.shift=down;boolean cos=GLFW.glfwGetKey(c.getWindow().getHandle(),CORE.cosmeticsKey())==GLFW.GLFW_PRESS;
         if(cos&&!a.cosmeticsDown&&c.currentScreen==null&&c.player!=null){a.open(null);CORE.openCosmetics();}a.cosmeticsDown=cos;CORE.tick();
+        List<UUID> socialRoster=new ArrayList<>();if(c.getNetworkHandler()!=null)for(PlayerListEntry e:c.getNetworkHandler().getPlayerList())socialRoster.add(e.getProfile().getId());
+        Social.tick(a.configDir(),c.player==null||c.world==null?null:c.player.getUuid(),socialRoster);
     }
     public void open(Screen from){parent=from;CORE.open();mc().setScreen(new PunchScreen(this));}
     @Override public Path configDir(){return mc().runDirectory.toPath().resolve("config");}

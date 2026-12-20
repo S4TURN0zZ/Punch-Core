@@ -8,11 +8,12 @@ def hook_map(d):
         if x[0]=="c":owner=x[2];cls[owner]=x[1]
         elif x[0]=="" and x[1]=="m":methods[(owner,x[4])]=(x[3],x[2])
         elif x[0]=="" and x[1]=="f":fields[(owner,x[4])]=x[3]
-    names={"minecraft":"net/minecraft/client/Minecraft","hud":"net/minecraft/client/gui/GuiIngame","screen":"net/minecraft/client/gui/GuiScreen","title":"net/minecraft/client/gui/GuiMainMenu","pause":"net/minecraft/client/gui/GuiIngameMenu","button":"net/minecraft/client/gui/GuiButton"}
+    names={"minecraft":"net/minecraft/client/Minecraft","hud":"net/minecraft/client/gui/GuiIngame","screen":"net/minecraft/client/gui/GuiScreen","title":"net/minecraft/client/gui/GuiMainMenu","pause":"net/minecraft/client/gui/GuiIngameMenu","button":"net/minecraft/client/gui/GuiButton","tab":"net/minecraft/client/gui/GuiPlayerTabOverlay","label":"net/minecraft/client/renderer/entity/Render","font":"net/minecraft/client/gui/FontRenderer"}
     p={k:cls[v] for k,v in names.items()}
-    hooks={"tick":("minecraft","func_71407_l"),"render":("hud","func_175180_a"),"score":("hud","func_180475_a"),"crosshair":("hud","func_175183_b" if d.name=="1.8.9" else "func_184045_a"),"init":("screen","func_146280_a"),"action":("title","func_146284_a")}
+    hooks={"tick":("minecraft","func_71407_l"),"render":("hud","func_175180_a"),"score":("hud","func_180475_a"),"crosshair":("hud","func_175183_b" if d.name=="1.8.9" else "func_184045_a"),"init":("screen","func_146280_a"),"action":("title","func_146284_a"),"socialtab":("tab","func_175243_a"),"sociallabel":("label","func_147906_a"),"glyph":("font","func_181559_a"),"width":("font","func_78263_a")}
     for k,(c,m) in hooks.items():p[k+".name"],p[k+".desc"]=methods[(names[c],m)]
     p["buttonlist"]=fields[(names["screen"],"field_146292_n")]
+    p["fontx"]=fields[(names["font"],"field_78295_j")];p["fonty"]=fields[(names["font"],"field_78296_k")]
     return p
 for v in sys.argv[2:]:
  print("BUILD",v,flush=True)
@@ -27,6 +28,8 @@ for v in sys.argv[2:]:
   named=t/"punch-named.jar"
   with zipfile.ZipFile(named,"w",zipfile.ZIP_DEFLATED) as z:
    for f in classes.rglob("*.class"):z.write(f,f.relative_to(classes).as_posix())
+   for f in (root/"assets").rglob("*"):
+    if f.is_file():z.write(f,f.relative_to(root).as_posix())
    z.writestr("punch-hooks.properties","\n".join(k+"="+v for k,v in hook_map(d).items())+"\n")
   out=root.parent/"bundled"/("punch-core-"+v+".jar")
   subprocess.run(["java","-Xmx768m","-jar",str(deps/"remapper.jar"),str(named),str(out),str(d/"mappings.tiny"),"srg","official",str(d/"named.jar"),*(d/"classpath.txt").read_text().split(os.pathsep),"--ignoreConflicts"],check=True)

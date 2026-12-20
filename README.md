@@ -36,3 +36,12 @@ en cada versión; verifica OptiFine HD U M5 real con el perfil 1.8.9.
 ## Integración con el launcher
 
 Copia los seis archivos punch-core-*.jar y core-manifest.json generados en bundled/ al directorio bundled/ del repositorio https://github.com/S4TURN0zZ/Punch-Client. Conserva los otros JAR de compatibilidad que ya contiene el launcher. Ejecuta las pruebas del launcher antes de confirmar los cambios. El flujo de Windows del repositorio privado Punch-Web compila una revisión concreta del launcher, con los módulos que contiene esa revisión.
+
+## Punch Social
+Official Punch mark in TAB and visible player nameplates, using version-specific hooks.
+The bridge receives only short-lived UUID matches and a private friend list from the launcher.
+There is no server-address tracking, name spoofing, alteration of visibility rules or token access.
+Right Shift → Social displays the local account's friend status and a per-profile badge toggle.
+The launcher/web manages invitations and privacy. Verified presence requires a linked Minecraft
+account and an active Microsoft game session; offline identities cannot publish badges.
+No client-brand packet is impersonated. Actual in-game visual tests remain required.
