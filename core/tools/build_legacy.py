@@ -12,6 +12,8 @@ def hook_map(d):
     p={k:cls[v] for k,v in names.items()}
     hooks={"tick":("minecraft","func_71407_l"),"render":("hud","func_175180_a"),"score":("hud","func_180475_a"),"crosshair":("hud","func_175183_b" if d.name=="1.8.9" else "func_184045_a"),"init":("screen","func_146280_a"),"action":("title","func_146284_a"),"socialtab":("tab","func_175243_a"),"sociallabel":("label","func_147906_a"),"glyph":("font","func_181559_a"),"width":("font","func_78263_a")}
     for k,(c,m) in hooks.items():p[k+".name"],p[k+".desc"]=methods[(names[c],m)]
+    # SRG 1.12.2 records a generic Object descriptor; the real bytecode erases T to Entity.
+    if d.name=="1.12.2":p["sociallabel.desc"]=p["sociallabel.desc"].replace("Ljava/lang/Object;","L"+cls["net/minecraft/entity/Entity"]+";",1)
     p["buttonlist"]=fields[(names["screen"],"field_146292_n")]
     p["fontx"]=fields[(names["font"],"field_78295_j")];p["fonty"]=fields[(names["font"],"field_78296_k")]
     return p
