@@ -234,8 +234,9 @@ public final class Core {
             if(current==j||over(14,y,99,23)){panel(d,14,y,99,23,current==j?0xff51212a:ACTIVE);if(current==j){d.rect(14,y+3,3,17,RED);d.rect(18,y+3,1,17,0xff8f2a38);}}
             categoryIcon(d,19,y+3,j,current==j?WHITE:0xffb8bdc8);text(d,tabs[j],42,y+8,current==j?WHITE:0xffccccd0,70);
             hits.add(new Hit(14,y,99,23,()->{tab=t;page=0;cosmeticsMenu=t==8;}));}
-        glyph(d,c,52,current,WHITE);text(d,tabs[current],c+18,51,WHITE,200);
-        text(d,cosmeticsMenu?tr("Customize your character","Personaliza tu personaje"):current<4?tr("Choose what appears on screen","Elige qué mostrar en pantalla"):"Punch Client  "+VERSION,c+18,64,MUTED,225);
+        categoryIcon(d,c,51,current,accent());text(d,tabs[current],c+23,51,WHITE,200);
+        String[] subtitles={tr("Customize your on-screen widgets","Personaliza los elementos en pantalla"),tr("Combat indicators and PvP tools","Indicadores de combate y herramientas PvP"),tr("Movement indicators and tracking","Indicadores y seguimiento de movimiento"),tr("Visual overlays and appearance","Elementos visuales y apariencia"),tr("Performance presets and live stats","Perfiles de rendimiento y estadísticas"),tr("Display and resource-pack options","Pantalla y paquetes de recursos"),tr("Compatible modules and add-ons","Módulos y complementos compatibles"),tr("Save and switch game profiles","Guardar y cambiar perfiles de juego"),tr("Equip and preview owned cosmetics","Equipa y previsualiza cosméticos"),tr("Customize your Punch experience","Personaliza tu experiencia Punch")};
+        text(d,cosmeticsMenu?tr("Customize your character","Personaliza tu personaje"):subtitles[current],c+23,64,MUTED,225);
         int top=82,bottom=291;
         if(cosmeticsMenu){cosmeticPage(d,c,top,cw,bottom);}
         else if(tab<=3){
@@ -275,11 +276,28 @@ public final class Core {
             text(d,tr("Quick HUD presets","Perfiles HUD rápidos"),c,top+18,MUTED,cw);int bw=(cw-8)/3;button(d,"PvP",c,top+31,bw,19,false,()->profile("PvP"));button(d,"Survival",c+bw+4,top+31,bw,19,false,()->profile("Survival"));button(d,"Minimal",c+2*(bw+4),top+31,bw,19,false,()->profile("Minimal"));
             text(d,tr("Saved version profiles: manage in the launcher.","Config. por versión: administrar en launcher."),c,top+60,MUTED,cw);
         }else{
-            int yy=top,spacing=21;button(d,tr("Language: English","Idioma: Español"),c,yy,cw,18,false,()->{language=language.equals("es")?"en":"es";save();});yy+=spacing;
-            button(d,tr("Cosmetics key: ","Tecla cosméticos: ")+(char)cosmeticsKey,c,yy,cw,18,false,()->{cosmeticsKey=cosmeticsKey==67?75:cosmeticsKey==75?79:67;save();});yy+=spacing;
-            if(yy+18<bottom){button(d,tr("Widget backgrounds","Fondo de widgets"),c,yy,cw,18,background,()->{background=!background;save();});yy+=spacing;}
-            if(yy+18<bottom){button(d,tr("Accent: ","Color: ")+new String[]{"Red","Gold","Blue"}[theme],c,yy,cw,18,true,()->{theme=(theme+1)%3;save();});yy+=spacing;}
-            if(yy+18<bottom)button(d,tr("Crosshair: ","Mira: ")+new String[]{"Cross","Dot","Long"}[style],c,yy,cw,18,enabled("crosshair"),()->{style=(style+1)%3;save();});
+            // Settings has two focused pages with working controls and instant persistence.
+            int yy=top;
+            if(page==0){
+                text(d,tr("GENERAL","GENERAL"),c,yy,MUTED,cw);yy+=15;
+                stat(d,tr("Language","Idioma"),language.equals("en")?"English":"Español",c,yy,cw);yy+=36;
+                button(d,tr("Change language","Cambiar idioma"),c,yy,cw,19,false,()->{language=language.equals("en")?"es":"en";save();});yy+=25;
+                stat(d,tr("Interface accent","Color de interfaz"),new String[]{"Punch Red","Gold","Ice Blue"}[theme],c,yy,cw);yy+=36;
+                button(d,tr("Cycle accent color","Cambiar color de acento"),c,yy,cw,19,false,()->{theme=(theme+1)%3;save();});yy+=25;
+                stat(d,tr("HUD widget backgrounds","Fondos de widgets"),background?tr("Enabled","Activados"):tr("Disabled","Desactivados"),c,yy,cw);yy+=36;
+                button(d,tr("Toggle widget backgrounds","Alternar fondos"),c,yy,cw,19,background,()->{background=!background;save();});
+                text(d,tr("Changes are saved automatically.","Los cambios se guardan automáticamente."),c,bottom-31,MUTED,cw);
+            }else{
+                text(d,tr("HUD & CONTROLS","HUD Y CONTROLES"),c,yy,MUTED,cw);yy+=15;
+                stat(d,tr("Cosmetics menu key","Tecla del menú de cosméticos"),"C / K / O",c,yy,cw);yy+=36;
+                button(d,tr("Change cosmetics key","Cambiar tecla"),c,yy,cw,19,false,()->{cosmeticsKey=cosmeticsKey==67?75:cosmeticsKey==75?79:67;save();});yy+=25;
+                stat(d,tr("Crosshair style","Estilo de mira"),new String[]{"Cross","Dot","Long"}[style],c,yy,cw);yy+=36;
+                button(d,tr("Change crosshair style","Cambiar estilo de mira"),c,yy,cw,19,false,()->{style=(style+1)%3;save();});yy+=25;
+                button(d,tr("Reset HUD positions","Restablecer posiciones HUD"),c,yy,cw,19,false,()->{resetPositions();save();note(tr("HUD positions reset","Posiciones HUD restablecidas"));});yy+=25;
+                button(d,tr("Reset HUD sizes","Restablecer tamaños HUD"),c,yy,cw,19,false,()->{Arrays.fill(sizes,100);save();note(tr("HUD sizes reset","Tamaños HUD restablecidos"));});
+            }
+            button(d,tr("General","General"),c,bottom-19,64,16,page==0,()->page=0);
+            button(d,tr("HUD & Controls","HUD y controles"),c+70,bottom-19,105,16,page==1,()->page=1);
         }
         if(tab<4&&!cosmeticsMenu){int k=345;for(String mode:new String[]{"PvP","Survival","Minimal"}){button(d,mode,k,303,73,19,false,()->profile(mode));k+=79;}}
         text(d,System.currentTimeMillis()<noticeUntil?notice:"Right Shift / ESC",c,b+ph-11,System.currentTimeMillis()<noticeUntil?accent():MUTED,209);
