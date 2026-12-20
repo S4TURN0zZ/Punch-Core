@@ -8,7 +8,7 @@ import java.util.*;
 
 public final class Core {
     public static final String VERSION="0.1";
-    static final int BG=0xf0171920, SURFACE=0xff1c1c20, ACTIVE=0xff292930, LINE=0xff383b44, RED=0xfff05468, WHITE=0xfff4f4f7, MUTED=0xffa7aab6;
+    static final int BG=0xff0b0c10, SURFACE=0xff17191f, ACTIVE=0xff252832, LINE=0xff373b46, RED=0xffe83e52, WHITE=0xfff5f5f7, MUTED=0xffaeb2bd;
     static final String[] IDS={"fps","keys","cps","ping","xyz","armor","effects","direction","memory","clock","session","held","biome","scoreboard","waypoint","crosshair"};
     static final String[] NAMES={"FPS","Keystrokes","CPS","Ping","Coordenadas","Armadura","Pociones","Brújula","Memoria","Hora del mundo","Sesión","Objeto en mano","Bioma","Scoreboard","Waypoint","Mira"};
     static final String[] DESC={"Fotogramas por segundo","Movimiento y salto","Clics por segundo","Latencia del servidor","Posición XYZ","Durabilidad de armadura","Efectos activos","Dirección de la cámara","Memoria Java","Tiempo de Minecraft","Duración de la sesión","Cantidad y durabilidad","Bioma actual","Posición del marcador","Distancia al punto guardado","Mira personalizable"};
@@ -120,7 +120,7 @@ public final class Core {
         for(int i=0;i<IDS.length;i++){
             String id=IDS[i];if(!platform.supported().contains(id)||id.equals("crosshair")||(!on[i]||(!edit&&id.equals("scoreboard"))))continue;
             int a=px(i,w),b=py(i,h),ww=sizeW(i),hh=sizeH(i);
-            if(edit){d.rect(a,b,ww,hh,on[i]?0x552d333e:0x44333333);d.rect(a,b,ww,1,accent());d.rect(a,b+hh-1,ww,1,accent());}
+            if(edit){d.rect(a,b,ww,hh,on[i]?0x88343b48:0x66404048);d.rect(a,b,ww,1,accent());d.rect(a,b+hh-1,ww,1,accent());}
             d.pushScale(a,b,sizes[i]/100f);
             if(id.equals("keys"))keys(d);
             else if(id.equals("scoreboard"))d.text("Scoreboard",4,4,accent());
@@ -147,7 +147,7 @@ public final class Core {
         text(d,(page+1)+"/"+pages,nav+20,y+5,MUTED,18);
     }
     void switcher(Canvas d,int x,int y,boolean active,Runnable r){
-        panel(d,x,y,26,12,active?0xff26bd50:0xff434348);panel(d,x+(active?15:2),y+2,9,8,0xfff0f0f3);hits.add(new Hit(x,y,26,12,r));
+        panel(d,x,y,28,13,active?0xff24bd58:0xff41444d);panel(d,x+(active?16:2),y+2,9,9,0xfff5f5f7);hits.add(new Hit(x,y,28,13,r));
     }
     JsonObject display(String name){try{Path f=file(name);if(Files.size(f)>262144)return new JsonObject();return new JsonParser().parse(new String(Files.readAllBytes(f),StandardCharsets.UTF_8)).getAsJsonObject();}catch(Exception e){return new JsonObject();}}
     String js(JsonObject o,String k){try{return o.get(k).getAsString();}catch(Exception e){return "";}}
@@ -191,21 +191,21 @@ public final class Core {
         arrows(d,r,top+192,150,pages);
     }
     public void menu(Canvas d,int w,int h,int mx,int my){
-        hits.clear();d.rect(0,0,w,h,editing?0x44000000:0x99000000);
+        hits.clear();d.rect(0,0,w,h,0xff090a0e);
         if(editing){hud(d,w,h,true);button(d,tr("Back","Volver"),6,h-22,48,16,true,()->{editing=false;save();});button(d,"Reset",57,h-22,45,16,false,()->{resetPositions();save();});button(d,"- size",105,h-22,54,16,false,()->{if(!IDS[selectedWidget].equals("scoreboard"))sizes[selectedWidget]=Math.max(75,sizes[selectedWidget]-25);save();});button(d,"+ size",162,h-22,54,16,false,()->{if(!IDS[selectedWidget].equals("scoreboard"))sizes[selectedWidget]=Math.min(150,sizes[selectedWidget]+25);save();});text(d,label(selectedWidget),6,h-34,WHITE,w-12);return;}
         int pw=590,ph=332,a=0,b=0,side=119,c=132,cw=445;
         zoom=Math.min((w-8f)/pw,(h-8f)/ph);left=(int)((w-pw*zoom)/2);up=(int)((h-ph*zoom)/2);
         mouseX=(int)((mx-left)/zoom);mouseY=(int)((my-up)/zoom);
         d.pushScale(left,up,zoom);
-        panel(d,0,0,pw,ph,0xf00d0d10);panel(d,123,40,cosmeticsMenu?457:tab<4?254:457,257,0xdf121215);
-        panel(d,15,10,26,26,0xffb81e2e);glyph(d,23,18,8,0xffffce43);
+        panel(d,0,0,pw,ph,0xff111319);d.rect(1,1,pw-2,1,LINE);d.rect(1,ph-2,pw-2,1,LINE);d.rect(1,1,1,ph-2,LINE);d.rect(pw-2,1,1,ph-2,LINE);panel(d,123,40,cosmeticsMenu?457:tab<4?254:457,257,0xff15171d);
+        panel(d,15,10,26,26,0xffd92d42);glyph(d,23,18,8,0xffffce43);d.rect(48,38,64,1,LINE);
         text(d,"PUNCH",48,13,WHITE,64);text(d,"CLIENT",48,24,MUTED,64);
         button(d,tr("English","Español"),451,11,76,20,false,()->{language=language.equals("en")?"es":"en";save();});
         button(d,"X",554,11,21,20,false,()->close());
         String[] tabs={ "HUD","PvP",tr("Movement","Movimiento"),tr("Visual","Visual"),tr("Performance","Rendimiento"),tr("Display","Pantalla"),"Add-ons","Mode Configs",tr("Cosmetics","Cosméticos"),tr("Settings","Ajustes")};
         int current=cosmeticsMenu?8:tab;
         for(int j=0;j<tabs.length;j++){final int t=j;int y=50+j*26;
-            if(current==j||over(14,y,99,23)){panel(d,14,y,99,23,current==j?0xff492126:SURFACE);if(current==j)d.rect(14,y+3,3,17,RED);}
+            if(current==j||over(14,y,99,23)){panel(d,14,y,99,23,current==j?0xff51212a:ACTIVE);if(current==j){d.rect(14,y+3,3,17,RED);d.rect(18,y+3,1,17,0xff8f2a38);}}
             glyph(d,23,y+6,j,WHITE);text(d,tabs[j],39,y+8,current==j?WHITE:0xffccccd0,73);
             hits.add(new Hit(14,y,99,23,()->{tab=t;page=0;cosmeticsMenu=t==8;}));}
         glyph(d,c,52,current,WHITE);text(d,tabs[current],c+18,51,WHITE,200);
@@ -218,12 +218,12 @@ public final class Core {
                 if(tab==0||tab==1&&Arrays.asList("fps","keys","cps","ping","armor","effects","crosshair").contains(id)||tab==2&&Arrays.asList("keys","direction","xyz","waypoint","session").contains(id)||tab==3&&Arrays.asList("armor","effects","crosshair","held","scoreboard","biome","clock").contains(id))items.add(i);}
             int preview=193,list=cw-preview-(preview>0?8:0),rh=26,per=Math.max(1,(bottom-top-25)/rh),pages=Math.max(1,(items.size()+per-1)/per);page=clamp(page,0,pages-1);
             for(int row=0;row<per&&page*per+row<items.size();row++){
-                final int i=items.get(page*per+row);int y=top+row*rh;panel(d,c,y,list,rh-2,selectedWidget==i||over(c,y,list,24)?ACTIVE:SURFACE);glyph(d,c+8,y+7,new int[]{4,10,11,4,9,13,12,2,5,3,3,1,3,0,9,6}[i],i==0?0xffffbb33:i==4?RED:WHITE);text(d,label(i),c+27,y+3,WHITE,list-91);text(d,description(i),c+27,y+14,MUTED,list-91);
+                final int i=items.get(page*per+row);int y=top+row*rh;panel(d,c,y,list,rh-2,selectedWidget==i||over(c,y,list,24)?0xff292d37:SURFACE);glyph(d,c+8,y+7,new int[]{4,10,11,4,9,13,12,2,5,3,3,1,3,0,9,6}[i],i==0?0xffffbb33:i==4?RED:WHITE);text(d,label(i),c+27,y+3,WHITE,list-91);text(d,description(i),c+27,y+14,MUTED,list-91);
                 hits.add(new Hit(c,y,list-66,rh-3,()->selectedWidget=i));glyph(d,c+list-17,y+7,9,MUTED);hits.add(new Hit(c+list-23,y,23,24,()->{selectedWidget=i;editing=true;}));
                 switcher(d,c+list-58,y+6,on[i],()->{selectedWidget=i;on[i]=!on[i];save();});
             }
-            if(preview>0){int v=c+list+8,i=selectedWidget;panel(d,v,40,preview,257,0xff141417);top=45;text(d,tr("PREVIEW","VISTA PREVIA"),v+6,top+7,MUTED,preview-12);text(d,label(i),v+6,top+20,WHITE,preview-12);
-                int yy=top+36;d.rect(v+6,yy,preview-12,94,0xff243443);
+            if(preview>0){int v=c+list+8,i=selectedWidget;panel(d,v,40,preview,257,0xff171920);d.rect(v+1,41,preview-2,1,LINE);top=45;text(d,tr("PREVIEW","VISTA PREVIA"),v+6,top+7,MUTED,preview-12);text(d,label(i),v+6,top+20,WHITE,preview-12);
+                int yy=top+36;d.rect(v+6,yy,preview-12,94,0xff202d3a);d.rect(v+6,yy,preview-12,1,0xff465363);
                 if(IDS[i].equals("keys")){d.pushScale(v+11,yy+22,1.1f);keys(d);d.pop();}
                 else if(IDS[i].equals("crosshair")){d.pushScale(v+6,yy,1f);drawCrosshair(d,preview-12,94);d.pop();}
                 else text(d,value(IDS[i]),v+10,yy+12,WHITE,preview-20);
