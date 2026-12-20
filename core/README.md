@@ -1,0 +1,33 @@
+# Punch Core · v0.1
+
+Código propio del menú nativo. No incluye Minecraft, OptiFine ni dependencias de terceros.
+La aplicación usa adaptadores por versión: Legacy (LaunchWrapper/ASM original de Punch,
+sin Forge) y Modern (Fabric Loader/Mixin). La tecla Shift derecho y los botones de
+inicio/pausa abren la misma interfaz. Los cambios de mods se aplican al siguiente arranque.
+
+## Estructura
+- `src/punch/core`: interfaz, editor HUD, estadísticas, preferencias y comunicación local.
+- `legacy/src`: adaptador y transformador exacto por versión (solo dentro del JVM del juego).
+- `modern/src`: adaptador Fabric, pantalla y mixins.
+- `tools`: preparación temporal, compilación y remapeo de **solo el código Punch**.
+- `tests`: comprobación de bytecode Legacy con ASM.
+- `../bundled/core-manifest.json`: matriz de perfiles y SHA-256 de cada módulo.
+
+## Compilar
+Requisitos: Python 3.10+, JDK 21 y conexión a repositorios de dependencias.
+Desde la raíz del launcher:
+```sh
+python core/tools/prepare.py /tmp/punch-core-cache 1.8.9 1.12.2 1.16.5 1.20.1 1.21 1.21.1
+python core/tools/build_legacy.py /tmp/punch-core-cache 1.8.9 1.12.2
+python core/tools/build_modern.py /tmp/punch-core-cache 1.16.5 1.20.1 1.21 1.21.1
+python core/tools/manifest.py
+```
+En Windows elige una carpeta de caché fuera del repositorio, por ejemplo C:/Temp/punch-core.
+El compilador consulta las bibliotecas oficiales de Mojang y mappings de Yarn/Intermediary
+de Fabric, y SRG del repositorio público mappings-extracted (revisión fijada).
+No subas la caché, los clientes remapeados ni las bibliotecas a GitHub.
+Los JAR finales solo contienen clases originales de Punch y metadata. Los hashes
+permiten comprobar la instalación; una nueva compilación puede generar hashes distintos.
+El build no prueba una ventana Minecraft real. Para validar manualmente, prueba
+los dos modos de cuenta, botón inicial, pausa, Shift derecho, HUD, packs y salida
+en cada versión; verifica OptiFine HD U M5 real con el perfil 1.8.9.

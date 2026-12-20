@@ -1,0 +1,93 @@
+package punch.legacy;
+
+import java.util.*;
+import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.nio.file.Path;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.*;
+import net.minecraft.client.network.NetworkPlayerInfo;
+import net.minecraft.client.settings.GameSettings;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.item.ItemStack;
+import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.BlockPos;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+import org.lwjgl.opengl.GL11;
+import punch.core.*;
+
+/** Native Minecraft adapter; runs on the client thread through version-pinned LaunchWrapper hooks. */
+public final class Legacy implements Platform {
+    static Legacy adapter;
+    static Core core;
+    static boolean shift,scorePushed;
+    static final int BUTTON=0x504e43;
+    static final Properties HOOKS=new Properties();
+    static {try(InputStream in=Legacy.class.getResourceAsStream("/punch-hooks.properties")){if(in!=null)HOOKS.load(in);}catch(Exception ignored){}}
+    GuiScreen parent;
+    final Set<String> ids=Collections.unmodifiableSet(new HashSet<String>(Arrays.asList("fps","keys","cps","ping","xyz","armor","effects","direction","memory","clock","session","held","biome","scoreboard","waypoint","crosshair")));
+    static Minecraft mc(){return Minecraft.func_71410_x();}
+    static void ensure(){if(core==null&&mc()!=null&&mc().field_71466_p!=null){adapter=new Legacy();core=new Core(adapter);}}
+    static boolean cosmeticsDown=false;
+    public static void tick(){
+        ensure();if(core==null||!Keyboard.isCreated())return;
+        boolean down=Keyboard.isKeyDown(Keyboard.KEY_RSHIFT);
+        if(down&&!shift&&mc().field_71462_r==null&&adapter.playing())adapter.open(null);
+        shift=down;int key=core.cosmeticsKey()==67?Keyboard.KEY_C:core.cosmeticsKey()==75?Keyboard.KEY_K:Keyboard.KEY_O;boolean cos=Keyboard.isKeyDown(key);if(cos&&!cosmeticsDown&&mc().field_71462_r==null&&adapter.playing()){adapter.open(null);core.openCosmetics();}cosmeticsDown=cos;core.tick();
+    }
+    public static void hud(){ensure();if(core==null||!adapter.playing()||mc().field_71474_y.field_74319_N||mc().field_71462_r instanceof PunchScreen)return;
+        ScaledResolution r=new ScaledResolution(mc());
+        core.hud(canvas(),r.func_78326_a(),r.func_78328_b(),false);
+        if(customCrosshair())core.drawCrosshair(canvas(),r.func_78326_a(),r.func_78328_b());
+    }
+    public static boolean customCrosshair(){return core!=null&&core.enabled("crosshair")&&adapter.playing()&&!mc().field_71439_g.func_175149_v()&&mc().field_71474_y.field_74320_O==0;}
+    public static boolean beforeScore(){ensure();if(core==null)return false;if(!core.enabled("scoreboard"))return true;GL11.glPushMatrix();GL11.glTranslatef(core.scoreX(),core.scoreY(),0);scorePushed=true;return false;}
+    public static void afterScore(){if(scorePushed){GL11.glPopMatrix();scorePushed=false;}}
+    @SuppressWarnings("unchecked") public static void menu(GuiScreen screen){
+        ensure();if(core==null||!(screen instanceof GuiMainMenu||screen instanceof GuiIngameMenu))return;
+        try{
+            Field f=GuiScreen.class.getDeclaredField(HOOKS.getProperty("buttonlist"));f.setAccessible(true);
+            List<GuiButton> list=(List<GuiButton>)f.get(screen);
+            for(GuiButton b:list)if(b.field_146127_k==BUTTON)return;
+            list.add(new GuiButton(BUTTON,screen.field_146294_l/2-100,Math.min(screen.field_146295_m-23,screen instanceof GuiMainMenu?screen.field_146295_m/4+144:screen.field_146295_m/4+152),200,20,"Punch Mods"));
+        }catch(Exception ex){System.err.println("[Punch Core] Could not add menu button: "+ex.getClass().getSimpleName());}
+    }
+    public static boolean action(GuiScreen screen,GuiButton b){if(b.field_146127_k!=BUTTON)return false;ensure();if(adapter!=null)adapter.open(screen);return true;}
+    void open(GuiScreen from){parent=from;core.open();mc().func_147108_a(new PunchScreen());}
+    @Override public Path configDir(){return mc().field_71412_D.toPath().resolve("config");}
+    @Override public boolean playing(){return mc().field_71439_g!=null&&mc().field_71441_e!=null;}
+    @Override public boolean mouseDown(int button){return Mouse.isCreated()&&Mouse.isButtonDown(button);}
+    @Override public boolean keyDown(int key){GameSettings o=mc().field_71474_y;switch(key){case 0:return o.field_74351_w.func_151470_d();case 1:return o.field_74370_x.func_151470_d();case 2:return o.field_74368_y.func_151470_d();case 3:return o.field_74366_z.func_151470_d();default:return o.field_74314_A.func_151470_d();}}
+    @Override public int fps(){return Minecraft.func_175610_ah();}
+    @Override public Set<String> supported(){return ids;}
+    @Override public Map<String,String> snapshot(){
+        Map<String,String> m=new HashMap<String,String>();if(!playing())return m;Minecraft c=mc();
+        m.put("xyz",String.format(Locale.ROOT,"XYZ %.0f / %.0f / %.0f",c.field_71439_g.field_70165_t,c.field_71439_g.field_70163_u,c.field_71439_g.field_70161_v));
+        NetworkPlayerInfo entry=c.func_147114_u()==null?null:c.func_147114_u().func_175102_a(c.field_71439_g.func_110124_au());
+        m.put("ping",c.func_71356_B()?"Local":entry==null?"Ping —":entry.func_178853_c()+" ms");
+        StringBuilder arm=new StringBuilder("Armor ");for(ItemStack stack:c.field_71439_g.field_71071_by.field_70460_b){if(stack==null){arm.append("— ");continue;}int max=stack.func_77958_k();arm.append(max>0?Math.round(100f*(max-stack.func_77952_i())/max):100).append("% ");}
+        m.put("armor",arm.toString());
+        StringBuilder effects=new StringBuilder();for(PotionEffect effect:c.field_71439_g.func_70651_bq()){if(effects.length()>0)effects.append(" · ");effects.append(effect.func_76453_d()).append(" ").append(Math.max(0,effect.func_76459_b()/20)).append("s");}
+        m.put("effects",effects.length()==0?"Sin efectos":effects.toString());
+        int yaw=(int)((c.field_71439_g.field_70177_z%360+360)%360);m.put("direction","Rumbo "+new String[]{"S","O","N","E"}[((yaw+45)/90)%4]);
+        long t=(c.field_71441_e.func_72820_D()+6000)%24000;m.put("clock",String.format(Locale.ROOT,"Mundo %02d:%02d",t/1000,(t%1000)*60/1000));
+        ItemStack stack=c.field_71439_g.func_70694_bm();m.put("held",stack==null?"Mano vacía":stack.func_82833_r()+" ×"+stack.field_77994_a+(stack.func_77958_k()>0?" · "+(stack.func_77958_k()-stack.func_77952_i()):""));
+        m.put("biome","Bioma "+c.field_71441_e.func_180494_b(new BlockPos(c.field_71439_g)).field_76791_y);
+        return m;
+    }
+    @Override public String worldKey(){if(!playing())return "";ServerData s=mc().func_147104_D();return (s!=null?s.field_78845_b:mc().field_71441_e.func_72912_H().func_76065_j())+"/"+mc().field_71439_g.field_71093_bK;}
+    @Override public double[] position(){return playing()?new double[]{mc().field_71439_g.field_70165_t,mc().field_71439_g.field_70163_u,mc().field_71439_g.field_70161_v}:null;}
+    @Override public boolean dead(){return playing()&&mc().field_71439_g.func_110143_aJ()<=0;}
+    @Override public void close(){mc().func_147108_a(parent);}
+    @Override public void openPacks(){mc().func_147108_a(new GuiScreenResourcePacks(mc().field_71462_r));}
+    @Override public void openOptions(){mc().func_147108_a(new GuiOptions(mc().field_71462_r,mc().field_71474_y));}
+    static Canvas canvas(){return new Canvas(){
+        public void rect(int x,int y,int w,int h,int a){Gui.func_73734_a(x,y,x+w,y+h,a);}
+        public void text(String t,int x,int y,int a){mc().field_71466_p.func_78276_b(t,x,y,a);}
+        public int textWidth(String t){return mc().field_71466_p.func_78256_a(t);}
+        public void player(int x,int y,int scale,int dx,int dy){if(mc().field_71439_g!=null)net.minecraft.client.gui.inventory.GuiInventory.func_147046_a(x,y,scale,dx,dy,mc().field_71439_g);}
+        public void pushScale(int x,int y,float s){GL11.glPushMatrix();GL11.glTranslatef(x,y,0);GL11.glScalef(s,s,1);}
+        public void pop(){GL11.glPopMatrix();}
+    };}
+}

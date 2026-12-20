@@ -1,0 +1,1 @@
+{"required":true,"package":"punch.modern.mixin","compatibilityLevel":"JAVA_21","client":["TickMixin","MenuMixin","HudMixin"],"injectors":{"defaultRequire":1}}
