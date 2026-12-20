@@ -135,6 +135,7 @@ public final class Core {
     private void heading(Canvas d,String text,int x,int y){d.text(text,x,y,WHITE);}
     private void stat(Canvas d,String key,String value,int a,int b,int w){d.rect(a,b,w,31,SURFACE);text(d,key,a+6,b+4,MUTED,w-12);text(d,value,a+6,b+16,WHITE,w-12);}
     boolean cosmeticsMenu=false;
+    int previewYaw=0,previewPitch=0,previewScale=65,previewX,previewY;boolean previewDrag;
     String language="en";
     int cosmeticsKey=67;
     public int cosmeticsKey(){return cosmeticsKey;}
@@ -184,6 +185,11 @@ public final class Core {
         String name=js(account,"username");
         text(d,name.isEmpty()?tr("Guest","Invitado"):name,m-42,top+3,WHITE,88);
         panel(d,m-54,top+166,108,10,0xff28292d);
+        button(d,"<",m-48,top+181,20,18,false,()->previewYaw-=45);
+        button(d,">",m-25,top+181,20,18,false,()->previewYaw+=45);
+        button(d,"-",m+3,top+181,20,18,false,()->previewScale=Math.max(40,previewScale-5));
+        button(d,"+",m+26,top+181,20,18,false,()->previewScale=Math.min(78,previewScale+5));
+        button(d,tr("Reset view","Reiniciar vista"),m-48,top+201,94,17,false,()->{previewYaw=previewPitch=0;previewScale=65;});
         if(!platform.playing())text(d,tr("Join a world to preview","Entra a un mundo"),m-65,top+84,MUTED,132);
         text(d,category==0?tr("Equipped","Equipado"):slots[category],r,top+1,WHITE,148);
         JsonObject inv=account.getAsJsonObject("inventory");
@@ -304,10 +310,11 @@ public final class Core {
         if(tab<4&&!cosmeticsMenu){int k=345;for(String mode:new String[]{"PvP","Survival","Minimal"}){button(d,mode,k,303,73,19,false,()->profile(mode));k+=79;}}
         text(d,System.currentTimeMillis()<noticeUntil?notice:"Right Shift / ESC",c,b+ph-11,System.currentTimeMillis()<noticeUntil?accent():MUTED,209);
         d.pop();
-        if(cosmeticsMenu&&platform.playing())d.player(left+(int)(325*zoom),up+(int)(249*zoom),Math.max(1,(int)(71*zoom)),(325-mouseX)/3,(160-mouseY)/3);
+        if(cosmeticsMenu&&platform.playing())d.player(left+(int)(325*zoom),up+(int)(249*zoom),Math.max(1,(int)(previewScale*zoom)),previewYaw,previewPitch);
     }
     public boolean click(int mx,int my,int button,int w,int h){if(button!=0)return false;if(!editing){mx=(int)((mx-left)/zoom);my=(int)((my-up)/zoom);}for(int i=hits.size()-1;i>=0;i--){Hit box=hits.get(i);if(box.hit(mx,my)){box.action.run();return true;}}
+        if(cosmeticsMenu&&!editing&&mx>=233&&mx<=415&&my>=84&&my<=250){previewDrag=true;previewX=mx;previewY=my;return true;}
         if(editing)for(int i=IDS.length-1;i>=0;i--)if(on[i]&&platform.supported().contains(IDS[i])&&!IDS[i].equals("crosshair")){int a=px(i,w),b=py(i,h);if(mx>=a&&mx<a+sizeW(i)&&my>=b&&my<b+sizeH(i)){selectedWidget=drag=i;dragDX=mx-a;dragDY=my-b;return true;}}return true;}
-    public boolean drag(int mx,int my,int w,int h){if(drag<0)return false;int i=drag,a=clamp(mx-dragDX,0,Math.max(0,w-sizeW(i))),b=clamp(my-dragDY,0,Math.max(0,h-sizeH(i)));x[i]=IDS[i].equals("scoreboard")?a-(w-sizeW(i)-8):a;y[i]=IDS[i].equals("scoreboard")?b-(h/2-30):b;return true;}
-    public void release(){if(drag>=0){drag=-1;save();}}
+    public boolean drag(int mx,int my,int w,int h){if(previewDrag){int a=(int)((mx-left)/zoom),b=(int)((my-up)/zoom);previewYaw=clamp(previewYaw+(a-previewX)*3,-600,600);previewPitch=clamp(previewPitch+(b-previewY)*3,-350,350);previewX=a;previewY=b;return true;}if(drag<0)return false;int i=drag,a=clamp(mx-dragDX,0,Math.max(0,w-sizeW(i))),b=clamp(my-dragDY,0,Math.max(0,h-sizeH(i)));x[i]=IDS[i].equals("scoreboard")?a-(w-sizeW(i)-8):a;y[i]=IDS[i].equals("scoreboard")?b-(h/2-30):b;return true;}
+    public void release(){previewDrag=false;if(drag>=0){drag=-1;save();}}
 }

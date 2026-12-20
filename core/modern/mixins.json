@@ -1,1 +1,1 @@
-{"required": true, "package": "punch.modern.mixin", "compatibilityLevel": "JAVA_21", "client": ["TickMixin", "MenuMixin", "HudMixin", "SocialTabMixin", "SocialLabelMixin"], "injectors": {"defaultRequire": 1}}
+{"required": true, "package": "punch.modern.mixin", "compatibilityLevel": "JAVA_21", "client": ["TickMixin", "MenuMixin", "HudMixin", "SocialTabMixin", "SocialLabelMixin", "SocialChatMixin"], "injectors": {"defaultRequire": 1}}

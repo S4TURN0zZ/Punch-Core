@@ -38,12 +38,22 @@ public final class Legacy implements Platform {
         List<UUID> roster=new ArrayList<>();if(mc().func_147114_u()!=null)for(NetworkPlayerInfo e:mc().func_147114_u().func_175106_d())roster.add(e.func_178845_a().getId());
         Social.tick(adapter.configDir(),adapter.playing()?mc().field_71439_g.func_110124_au():null,roster);
     }
-    public static String socialTab(String text,Object entry){return entry instanceof NetworkPlayerInfo&&Social.has(((NetworkPlayerInfo)entry).func_178845_a().getId())?"\uE001 "+text:text;}
+    static boolean badgeFor(UUID id){ensure();if(adapter!=null&&adapter.playing()&&id.equals(mc().field_71439_g.func_110124_au()))return !java.nio.file.Files.exists(adapter.configDir().resolve("punch-social-hide"));return Social.has(id);}
+    public static Object socialChat(Object entry){
+        if(!(entry instanceof net.minecraft.util.ChatComponentTranslation)||mc().func_147114_u()==null)return entry;
+        net.minecraft.util.ChatComponentTranslation tr=(net.minecraft.util.ChatComponentTranslation)entry;
+        if(!"chat.type.text".equals(tr.func_150268_i()))return entry;
+        Object[] args=tr.func_150271_j();if(args.length!=2)return entry;
+        String name=args[0] instanceof net.minecraft.util.IChatComponent?((net.minecraft.util.IChatComponent)args[0]).func_150260_c():String.valueOf(args[0]);
+        for(NetworkPlayerInfo player:mc().func_147114_u().func_175106_d())if(player.func_178845_a().getName().equals(name)&&badgeFor(player.func_178845_a().getId()))return new net.minecraft.util.ChatComponentText("\uE001 ").func_150257_a(tr.func_150259_f());
+        return entry;
+    }
+    public static String socialTab(String text,Object entry){return entry instanceof NetworkPlayerInfo&&badgeFor(((NetworkPlayerInfo)entry).func_178845_a().getId())?"\uE001 "+text:text;}
     public static String socialLabel(Object entity,String text){
         if(!(entity instanceof net.minecraft.entity.player.EntityPlayer)||text==null||text.indexOf('\uE001')>=0)return text;
         net.minecraft.entity.player.EntityPlayer player=(net.minecraft.entity.player.EntityPlayer)entity;
         String plain=text.replaceAll("§.",""),display=player.func_145748_c_().func_150254_d().replaceAll("§.","");
-        return (plain.equals(display)||plain.contains(player.func_70005_c_()))&&Social.has(player.func_110124_au())?"\uE001 "+text:text;
+        return (plain.equals(display)||plain.contains(player.func_70005_c_()))&&badgeFor(player.func_110124_au())?"\uE001 "+text:text;
     }
     public static String socialLivingLabel(String text,Object entity){return socialLabel(entity,text);}
     static net.minecraft.util.ResourceLocation badge;

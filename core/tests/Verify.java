@@ -4,7 +4,7 @@ class Verify {
   Properties p=new Properties();p.load(Verify.class.getResourceAsStream("/punch-hooks.properties"));
   PunchTransformer t=new PunchTransformer();int total=0;
   try(ZipFile z=new ZipFile(a[0])){
-   for(String k:Arrays.asList("minecraft","hud","screen","title","pause","tab","label","living","font")){
+   for(String k:Arrays.asList("minecraft","hud","screen","title","pause","tab","label","living","font","chat")){
     String c=p.getProperty(k);byte[] b=z.getInputStream(z.getEntry(c+".class")).readAllBytes();byte[] o=t.transform(c,c,b);
     if(Arrays.equals(b,o))throw new AssertionError("No transform: "+k);
     ClassNode n=new ClassNode();new ClassReader(o).accept(n,0);
