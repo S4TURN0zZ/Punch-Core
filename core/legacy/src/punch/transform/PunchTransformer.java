@@ -35,6 +35,7 @@ public final class PunchTransformer implements IClassTransformer {
                 if(chat&&method(m,"chatmsg")){InsnList i=new InsnList();i.add(new VarInsnNode(Opcodes.ALOAD,1));i.add(invoke("socialChat","(Ljava/lang/Object;)Ljava/lang/Object;"));i.add(new TypeInsnNode(Opcodes.CHECKCAST,get("chatcomponent")));i.add(new VarInsnNode(Opcodes.ASTORE,1));m.instructions.insert(i);count++;}
                 if(tab&&method(m,"socialtab")){for(AbstractInsnNode n:m.instructions.toArray())if(n.getOpcode()==Opcodes.ARETURN){InsnList i=new InsnList();i.add(new VarInsnNode(Opcodes.ALOAD,1));i.add(invoke("socialTab","(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/String;"));m.instructions.insertBefore(n,i);}count++;}
                 if(label&&method(m,"sociallabel")){InsnList i=new InsnList();i.add(new VarInsnNode(Opcodes.ALOAD,1));i.add(new VarInsnNode(Opcodes.ALOAD,2));i.add(invoke("socialLabel","(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;"));i.add(new VarInsnNode(Opcodes.ASTORE,2));m.instructions.insert(i);count++;}
+                if(living&&method(m,"cosmeticmodel")){for(AbstractInsnNode n:m.instructions.toArray())if(n.getOpcode()==Opcodes.RETURN){InsnList i=new InsnList();i.add(new VarInsnNode(Opcodes.ALOAD,1));i.add(invoke("cosmeticModel","(Ljava/lang/Object;)V"));m.instructions.insertBefore(n,i);}count++;}
                 if(living&&method(m,"socialliving")){
                     for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
                         MethodInsnNode call=(MethodInsnNode)n;

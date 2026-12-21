@@ -48,6 +48,18 @@ public final class Legacy implements Platform {
         for(NetworkPlayerInfo player:mc().func_147114_u().func_175106_d())if(player.func_178845_a().getName().equals(name)&&badgeFor(player.func_178845_a().getId()))return new net.minecraft.util.ChatComponentText("\uE001 ").func_150257_a(tr.func_150259_f());
         return entry;
     }
+    public static void cosmeticModel(Object entity){
+        if(core==null||!(entity instanceof net.minecraft.entity.player.EntityPlayer))return;
+        net.minecraft.entity.player.EntityPlayer p=(net.minecraft.entity.player.EntityPlayer)entity;
+        if(p.func_82150_aj()||p.func_175149_v()||!(p==mc().field_71439_g||badgeFor(p.func_110124_au())))return;
+        java.util.List<WorldModels.Cube> cubes=p==mc().field_71439_g?core.localModels():Social.models(p.func_110124_au());if(cubes.isEmpty())return;
+        GL11.glPushAttrib(GL11.GL_CURRENT_BIT|GL11.GL_ENABLE_BIT|GL11.GL_TEXTURE_BIT|GL11.GL_COLOR_BUFFER_BIT|GL11.GL_LIGHTING_BIT);
+        try{
+            GL11.glDisable(GL11.GL_TEXTURE_2D);GL11.glDisable(GL11.GL_CULL_FACE);GL11.glBegin(GL11.GL_QUADS);
+            WorldModels.draw(cubes,(x,y,z,c,nx,ny,nz)->{GL11.glColor4f(((c>>16)&255)/255f,((c>>8)&255)/255f,(c&255)/255f,1);GL11.glNormal3f(nx,ny,nz);GL11.glVertex3f(x,y,z);});
+            GL11.glEnd();
+        }finally{GL11.glPopAttrib();}
+    }
     public static String socialTab(String text,Object entry){return entry instanceof NetworkPlayerInfo&&badgeFor(((NetworkPlayerInfo)entry).func_178845_a().getId())?"\uE001 "+text:text;}
     public static String socialLabel(Object entity,String text){
         if(!(entity instanceof net.minecraft.entity.player.EntityPlayer)||text==null||text.indexOf('\uE001')>=0)return text;
@@ -126,11 +138,22 @@ public final class Legacy implements Platform {
     @Override public void close(){mc().func_147108_a(parent);}
     @Override public void openPacks(){mc().func_147108_a(new GuiScreenResourcePacks(mc().field_71462_r));}
     @Override public void openOptions(){mc().func_147108_a(new GuiOptions(mc().field_71462_r,mc().field_71474_y));}
+    static net.minecraft.client.renderer.texture.DynamicTexture menuTexture;
+    static net.minecraft.util.ResourceLocation menuTextureId;static long menuVersion=-1;
     static Canvas canvas(){return new Canvas(){
         public void rect(int x,int y,int w,int h,int a){Gui.func_73734_a(x,y,x+w,y+h,a);}
         public void text(String t,int x,int y,int a){mc().field_71466_p.func_78276_b(t,x,y,a);}
         public int textWidth(String t){return mc().field_71466_p.func_78256_a(t);}
         public void player(int x,int y,int scale,int dx,int dy){if(mc().field_71439_g!=null)net.minecraft.client.gui.inventory.GuiInventory.func_147046_a(x,y,scale,dx,dy,mc().field_71439_g);}
+        public void bitmap(java.awt.image.BufferedImage image,int x,int y,int w,int h){
+            if(menuTexture==null){menuTexture=new net.minecraft.client.renderer.texture.DynamicTexture(image.getWidth(),image.getHeight());menuTextureId=mc().func_110434_K().func_110578_a("punch_menu",menuTexture);}
+            if(menuVersion!=UiFrame.revision()){image.getRGB(0,0,image.getWidth(),image.getHeight(),menuTexture.func_110565_c(),0,image.getWidth());menuTexture.func_110564_a();menuVersion=UiFrame.revision();}
+            int previous=GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);GL11.glPushAttrib(GL11.GL_CURRENT_BIT|GL11.GL_ENABLE_BIT|GL11.GL_TEXTURE_BIT|GL11.GL_COLOR_BUFFER_BIT);
+            try{GL11.glEnable(GL11.GL_TEXTURE_2D);GL11.glEnable(GL11.GL_BLEND);GL11.glBlendFunc(GL11.GL_SRC_ALPHA,GL11.GL_ONE_MINUS_SRC_ALPHA);GL11.glColor4f(1,1,1,1);mc().func_110434_K().func_110577_a(menuTextureId);
+                GL11.glTexParameteri(GL11.GL_TEXTURE_2D,GL11.GL_TEXTURE_MIN_FILTER,GL11.GL_LINEAR);GL11.glTexParameteri(GL11.GL_TEXTURE_2D,GL11.GL_TEXTURE_MAG_FILTER,GL11.GL_LINEAR);
+                GL11.glBegin(GL11.GL_QUADS);GL11.glTexCoord2f(0,0);GL11.glVertex2f(x,y);GL11.glTexCoord2f(0,1);GL11.glVertex2f(x,y+h);GL11.glTexCoord2f(1,1);GL11.glVertex2f(x+w,y+h);GL11.glTexCoord2f(1,0);GL11.glVertex2f(x+w,y);GL11.glEnd();
+            }finally{net.minecraft.client.renderer.GlStateManager.func_179144_i(previous);GL11.glPopAttrib();}
+        }
         public void pushScale(int x,int y,float s){GL11.glPushMatrix();GL11.glTranslatef(x,y,0);GL11.glScalef(s,s,1);}
         public void pop(){GL11.glPopMatrix();}
     };}

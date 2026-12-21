@@ -20,6 +20,8 @@ def hook_map(d):
     p["socialliving.name"]=methods[(names["living"],"func_177067_a")][0]
     # Select the typed implementation, not the compiler bridge receiving Entity/Object.
     p["socialliving.desc"]="(L"+living_entity+";DDD)V"
+    p["cosmeticmodel.name"]=methods[(names["living"],"func_77036_a")][0]
+    p["cosmeticmodel.desc"]="(L"+living_entity+";FFFFFF)V"
     formatted="net/minecraft/util/IChatComponent" if d.name=="1.8.9" else "net/minecraft/util/text/ITextComponent"
     p["chatcomponent"]=cls[formatted]
     p["formatted.owner"]=cls[formatted]

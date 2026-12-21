@@ -61,11 +61,28 @@ public final class Modern implements ClientModInitializer,Platform {
     @Override public void close(){mc().setScreen(parent);}
     @Override public void openOptions(){MinecraftClient c=mc();c.setScreen(new OptionsScreen(c.currentScreen,c.options));}
     @Override public void openPacks(){MinecraftClient c=mc();Screen back=c.currentScreen;c.setScreen(new PackScreen(c.getResourcePackManager(),manager->{c.options.refreshResourcePacks(manager);c.setScreen(back);},c.getResourcePackDir(),Text.translatable("resourcePack.title")));}
+    static net.minecraft.client.texture.NativeImageBackedTexture menuTexture;
+    static net.minecraft.util.Identifier menuTextureId;
+    static long menuVersion=-1;
     public static Canvas canvas(DrawContext d){return new Canvas(){
         public void rect(int x,int y,int w,int h,int a){d.fill(x,y,x+w,y+h,a);}
         public void text(String t,int x,int y,int a){d.drawText(MinecraftClient.getInstance().textRenderer,t,x,y,a,false);}
         public int textWidth(String t){return MinecraftClient.getInstance().textRenderer.getWidth(t);}
         public void player(int x,int y,int scale,int dx,int dy){if(MinecraftClient.getInstance().player!=null)net.minecraft.client.gui.screen.ingame.InventoryScreen.drawEntity(d,x-scale,y-2*scale-6,x+scale,y+6,scale,0.0f,x-dx,y-scale-dy,MinecraftClient.getInstance().player);}
+        public void bitmap(java.awt.image.BufferedImage image,int x,int y,int w,int h){
+            int iw=image.getWidth(),ih=image.getHeight();
+            if(menuTexture==null||menuTexture.getImage()==null){
+                menuTexture=new net.minecraft.client.texture.NativeImageBackedTexture(iw,ih,false);
+                menuTextureId=MinecraftClient.getInstance().getTextureManager().registerDynamicTexture("punch_menu",menuTexture);menuVersion=-1;
+            }
+            if(menuVersion!=UiFrame.revision()){
+                int[] pixels=((java.awt.image.DataBufferInt)image.getRaster().getDataBuffer()).getData();
+                net.minecraft.client.texture.NativeImage nativeImage=menuTexture.getImage();
+                for(int yy=0,i=0;yy<ih;yy++)for(int xx=0;xx<iw;xx++,i++){int c=pixels[i];nativeImage.setColor(xx,yy,(c&0xff00ff00)|((c&0xff)<<16)|((c>>>16)&0xff));}
+                menuTexture.upload();menuTexture.setFilter(true,false);menuVersion=UiFrame.revision();
+            }
+            d.drawTexture(menuTextureId,x,y,w,h,0f,0f,iw,ih,iw,ih);
+        }
         public void pushScale(int x,int y,float s){d.getMatrices().push();d.getMatrices().translate(x,y,0);d.getMatrices().scale(s,s,1);}
         public void pop(){d.getMatrices().pop();}
     };}

@@ -58,6 +58,11 @@ final class Glyphs {
         }
     }
     static void draw(Canvas d,int x,int y,int index,int col,float size){
+        if(d instanceof UiFrame){
+            java.awt.Graphics2D g=(java.awt.Graphics2D)((UiFrame)d).graphics().create();try{g.translate(x,y);g.scale(size/16f,size/16f);g.setColor(new java.awt.Color(col,true));g.setStroke(new java.awt.BasicStroke(1.55f,java.awt.BasicStroke.CAP_ROUND,java.awt.BasicStroke.JOIN_ROUND));
+                for(String sub:PATHS[Math.floorMod(index,PATHS.length)].split(";")){java.awt.geom.Path2D path=new java.awt.geom.Path2D.Float();boolean first=true;for(String point:sub.split(" ")){String[] xy=point.split(",");float px=Float.parseFloat(xy[0]),py=Float.parseFloat(xy[1]);if(first){path.moveTo(px,py);first=false;}else path.lineTo(px,py);}g.draw(path);}
+            }finally{g.dispose();}return;
+        }
         d.pushScale(x,y,size/RES);
         for(Span s:CACHE.get(Math.floorMod(index,CACHE.size())))d.rect(s.x,s.y,s.w,1,((s.a*(col>>>24)/255)<<24)|(col&0xffffff));
         d.pop();

@@ -13,8 +13,13 @@ for v in versions:
    p=src/"punch/modern/mixin/SocialLabelMixin.java";p.write_text(p.read_text().replace("IF)V","I)V").replace(",float delta",""))
   if v in ("1.16.5","1.20.1"):
    p=src/"punch/modern/Modern.java";p.write_text(p.read_text().replace("d,x-scale,y-2*scale-6,x+scale,y+6,scale,0.0f,x-dx,y-scale-dy,",("" if v=="1.16.5" else "d,")+"x,y,scale,dx,dy,"))
+  if v in ("1.16.5","1.20.1"):
+   p=src/"punch/modern/mixin/CosmeticModelMixin.java";p.write_text(p.read_text().replace('Identifier.of("punch","textures/solid.png")','new Identifier("punch","textures/solid.png")').replace('.normal(matrices.peek(),nx,ny,nz)', '.normal(matrices.peek().getNormalMatrix(),nx,ny,nz).next()'))
+   p=src/"punch/modern/PunchScreen.java";p.write_text(p.read_text().replace("double horizontal,double vertical","double vertical"))
   if v=="1.16.5":
+   p=src/"punch/modern/mixin/CosmeticModelMixin.java";p.write_text(p.read_text().replace("getPositionMatrix()","getModel()").replace("getNormalMatrix()","getNormal()"))
    p=src/"punch/modern/Modern.java";q=p.read_text()
+   q=q.replace("nativeImage.setColor(","nativeImage.setPixelColor(").replace("d.drawTexture(menuTextureId,x,y,w,h,0f,0f,iw,ih,iw,ih);","MinecraftClient.getInstance().getTextureManager().bindTexture(menuTextureId);DrawableHelper.drawTexture(d,x,y,w,h,0f,0f,iw,ih,iw,ih);")
    q=q.replace("import net.minecraft.client.gui.DrawContext;","import net.minecraft.client.util.math.MatrixStack;\nimport net.minecraft.client.gui.DrawableHelper;\nimport net.minecraft.text.TranslatableText;")
    q=q.replace("effect.getEffectType().value().getName()","effect.getEffectType().getName()")
    q=q.replace("mc().getCurrentFps()","parseFps(mc().fpsDebugString)")
